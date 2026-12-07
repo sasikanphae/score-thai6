@@ -1,0 +1,767 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif;background:#fafafa}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>สมุดคะแนน ม.6</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet"><div id="root"></div><script>function app(DATA){
+  'use strict';
+  var TITLE_TAG = "<title>สมุดคะแนน ม.6</title>";
+  var FONT_HREF = 'https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap';
+  var FONT_LINKS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="' + FONT_HREF + '" rel="stylesheet">';
+  var RESET = ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif;background:#fafafa}img{max-width:100%}[hidden]{display:none!important}';
+  var DRAFT_KEY = 'm6-draft-v1';
+  var PALETTE = ['#1554E8', '#0CA155', '#E8890C', '#8B5CF6', '#DB2777', '#0891B2', '#A16207', '#475569'];
+
+  var CSS = `
+  :root{
+    --paper:#F4F7FC; --paper-raised:#FFFFFF; --ink:#122A5C; --ink-soft:#51608F; --line:#DCE4F5;
+    --accent:#1554E8; --accent-deep:#0C3AB4; --accent-soft:#DCE6FF;
+    --good:#0CA155; --good-soft:#D9F7E5; --good-deep:#087A3F;
+    --warn:#E31934; --warn-soft:#FBDDE1; --warn-deep:#AA0F24; --gold:#D6A419;
+    --shadow:0 1px 2px rgba(18,42,92,0.08), 0 10px 28px rgba(18,42,92,0.12);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#0E1730; --paper-raised:#172347; --ink:#EAF0FF; --ink-soft:#9FB0DA; --line:#2B3A66;
+      --accent:#5C8DFF; --accent-deep:#8FB1FF; --accent-soft:#1D2B56;
+      --good:#49DD82; --good-soft:#0F3222; --good-deep:#86EFB0;
+      --warn:#FF5C74; --warn-soft:#3A1520; --warn-deep:#FF95A4; --gold:#F0C94A;
+      --shadow:0 1px 2px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.45);
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0E1730; --paper-raised:#172347; --ink:#EAF0FF; --ink-soft:#9FB0DA; --line:#2B3A66;
+    --accent:#5C8DFF; --accent-deep:#8FB1FF; --accent-soft:#1D2B56;
+    --good:#49DD82; --good-soft:#0F3222; --good-deep:#86EFB0;
+    --warn:#FF5C74; --warn-soft:#3A1520; --warn-deep:#FF95A4; --gold:#F0C94A;
+    --shadow:0 1px 2px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.45);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Sarabun', system-ui, sans-serif; font-size:16px; padding:32px 16px 64px;}
+  .wrap{max-width:620px; margin:0 auto;}
+  .masthead{text-align:center; padding:6px 0 26px;}
+  .stamp{display:inline-flex; align-items:center; gap:6px; background:var(--paper-raised); border:2px dashed var(--accent); border-radius:999px; padding:6px 16px; font-family:'Kanit', sans-serif; font-size:13px; font-weight:600; color:var(--accent-deep); transform:rotate(-3deg); margin-bottom:14px; box-shadow:var(--shadow);}
+  .masthead h1{font-family:'Kanit', sans-serif; font-weight:700; font-size:clamp(26px,6.4vw,34px); margin:0 0 10px; line-height:1.25; text-wrap:balance;}
+  .masthead p{margin:0 auto; color:var(--ink-soft); font-size:15px; line-height:1.65; max-width:420px;}
+  .card{background:var(--paper-raised); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); padding:26px 22px;}
+  form{display:flex; flex-direction:column; gap:18px;}
+  .field label, .pv-field label{display:block; font-family:'Kanit', sans-serif; font-weight:600; font-size:14px; margin-bottom:8px;}
+  input[type="text"]{width:100%; font-family:'Sarabun', sans-serif; font-size:17px; padding:13px 15px; border-radius:13px; border:2px solid var(--line); background:var(--paper); color:var(--ink);}
+  input[type="text"]:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft);}
+  .room-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:9px;}
+  .room-grid button{font-family:'Kanit', sans-serif; font-size:16px; font-weight:600; padding:12px 4px; border-radius:13px; border:2px solid var(--line); background:var(--paper); color:var(--ink-soft); cursor:pointer;}
+  .room-grid button:hover{border-color:var(--accent);}
+  .room-grid button.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .room-grid button:focus-visible, .btn:focus-visible, .submit-btn:focus-visible{outline:3px solid var(--accent-soft); outline-offset:2px;}
+  .room-note{font-size:14px; color:var(--ink-soft); line-height:1.6;}
+  .submit-btn{font-family:'Kanit', sans-serif; font-size:17px; font-weight:600; padding:14px; border-radius:13px; border:none; background:var(--ink); color:var(--paper); cursor:pointer;}
+  .error-msg{display:none; font-size:14px; color:var(--warn-deep); background:var(--warn-soft); border-radius:11px; padding:11px 14px; line-height:1.5;}
+  .error-msg.show{display:block;}
+  .result{display:none; margin-top:22px;}
+  .result.show{display:block;}
+  .id-strip{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:20px; flex-wrap:wrap;}
+  .id-strip .name{font-family:'Kanit', sans-serif; font-size:22px; font-weight:700; line-height:1.3;}
+  .id-strip .meta{font-size:13.5px; color:var(--ink-soft); margin-top:4px;}
+  .change-link{font-family:'Sarabun', sans-serif; font-size:13.5px; color:var(--accent-deep); background:none; border:none; cursor:pointer; padding:0; text-decoration:underline; text-underline-offset:3px;}
+  .hero-banner{border-radius:20px; padding:28px 20px 24px; text-align:center; margin-bottom:22px; position:relative; overflow:hidden;}
+  .hero-banner.is-warn{background:var(--warn-soft); border:2px solid var(--warn);}
+  .hero-banner.is-good{background:var(--good-soft); border:2px solid var(--good);}
+  .hero-icon{font-size:38px; line-height:1; margin-bottom:10px; display:block;}
+  .hero-title{font-family:'Kanit', sans-serif; font-weight:800; font-size:clamp(26px,7vw,34px); line-height:1.2; margin:0 0 8px;}
+  .hero-banner.is-warn .hero-title{color:var(--warn-deep);}
+  .hero-banner.is-good .hero-title{color:var(--good-deep);}
+  .hero-sub{font-size:15.5px; line-height:1.6; margin:0 auto; max-width:380px;}
+  .confetti{position:absolute; inset:0; pointer-events:none; overflow:hidden;}
+  .confetti span{position:absolute; border-radius:50%; opacity:0.55;}
+  .missing-list{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;}
+  .missing-chip{font-weight:600; font-size:13px; color:var(--warn-deep); background:var(--paper-raised); border:1.5px solid var(--warn); border-radius:999px; padding:6px 13px;}
+  .collected-tile{display:flex; align-items:center; justify-content:center; gap:8px; background:var(--paper); border:1px solid var(--line); border-radius:15px; padding:14px; margin-bottom:22px;}
+  .collected-tile .big{font-family:'Kanit', sans-serif; font-weight:700; font-size:26px; color:var(--accent-deep); line-height:1;}
+  .collected-tile .small{font-size:13px; color:var(--ink-soft);}
+  .unit{border-top:1px solid var(--line); padding:16px 0;}
+  .unit:last-child{padding-bottom:0;}
+  .unit-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:10px;}
+  .u-title{font-family:'Kanit', sans-serif; font-weight:600; font-size:15.5px;}
+  .u-score{font-family:'Kanit', sans-serif; font-weight:700; font-size:16px; color:var(--accent-deep); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .u-score .of{color:var(--ink-soft); font-weight:400; font-size:13px;}
+  .bar-track{height:7px; border-radius:5px; background:var(--line); overflow:hidden; margin-bottom:11px;}
+  .bar-fill{height:100%; background:var(--accent); border-radius:5px;}
+  .sub-items{display:flex; flex-wrap:wrap; gap:7px;}
+  .chip{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:5px 11px;}
+  .chip b{color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums;}
+  .chip.missing{color:var(--warn-deep); background:var(--warn-soft); border-color:var(--warn); font-weight:600;}
+  footer{text-align:center; margin-top:28px; font-size:12.5px; color:var(--ink-soft); line-height:1.7;}
+
+  .teacher{margin-bottom:22px; border:2px dashed var(--accent);}
+  .t-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+  .t-badge{background:var(--accent); color:#fff; font-family:'Kanit', sans-serif; font-weight:600; font-size:13px; padding:4px 12px; border-radius:999px;}
+  .t-sub{font-size:13px; color:var(--ink-soft);}
+  .t-help{font-size:14.5px; line-height:1.7; margin:0 0 14px;}
+  .drop{display:block; position:relative; border:2px dashed var(--line); border-radius:15px; padding:22px 16px; text-align:center; cursor:pointer; background:var(--paper);}
+  .drop.over, .drop:focus-within{border-color:var(--accent); background:var(--accent-soft);}
+  .drop b{font-family:'Kanit', sans-serif; font-size:16px; display:block; margin-bottom:4px;}
+  .drop span{font-size:13px; color:var(--ink-soft);}
+  .drop input{position:absolute; opacity:0; width:1px; height:1px; overflow:hidden;}
+  .t-status{margin-top:12px; font-size:14px; line-height:1.6; border-radius:11px;}
+  .t-status.err{color:var(--warn-deep); background:var(--warn-soft); padding:10px 13px;}
+  .t-status.ok{color:var(--good-deep); background:var(--good-soft); padding:10px 13px;}
+  .t-status.info{color:var(--ink-soft);}
+  .pv{margin-top:16px; display:flex; flex-direction:column; gap:16px;}
+  .pv h3{font-family:'Kanit', sans-serif; font-size:16px; margin:0;}
+  .pv-rooms{display:flex; flex-direction:column; gap:10px;}
+  .pv-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:10px; align-items:center; font-size:14px;}
+  .pv-row small{display:block; color:var(--ink-soft); font-size:12.5px;}
+  .pv-row input[type="text"], .pv-field input[type="text"]{font-size:15px; padding:9px 12px;}
+  .pv-sec{font-size:13px; color:var(--ink-soft); line-height:1.7;}
+  .pv-sec code{background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:0 5px;}
+  .pv-warn{font-size:13.5px; color:var(--warn-deep); background:var(--warn-soft); border-radius:11px; padding:10px 13px; line-height:1.6;}
+  .pv-fields{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px;}
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .btn{font-family:'Kanit', sans-serif; font-size:16px; font-weight:600; padding:12px 18px; border-radius:13px; border:none; cursor:pointer;}
+  .btn.primary{background:var(--accent); color:#fff;}
+  .btn.ghost{background:var(--paper); color:var(--ink); border:2px solid var(--line);}
+  .btn:disabled{opacity:.6; cursor:wait;}
+  
+  .unit{border-left:5px solid var(--uc,var(--line)); padding-left:12px; margin-top:6px; border-top:none;}
+  .unit .bar-fill{background:var(--uc,var(--accent));}
+  .kindtag{font-size:11.5px; font-weight:600; color:#fff; background:var(--uc,var(--accent)); padding:1px 8px; border-radius:999px; vertical-align:middle;}
+  .collected-tile{flex-wrap:wrap; gap:14px 38px;}
+  .ct{display:flex; flex-direction:column; align-items:center; gap:2px;}
+  .sw{width:26px; height:26px; border-radius:50%; border:3px solid transparent; cursor:pointer; padding:0;}
+  .sw.on{border-color:var(--ink);}
+  select.sel{font-family:'Sarabun',sans-serif; font-size:14.5px; padding:7px 10px; border-radius:10px; border:1.5px solid var(--line); background:var(--paper-raised); color:var(--ink);}
+  .teacher{border:2px dashed var(--accent); padding:20px 16px;}
+  .wrap{max-width:620px;}
+  body.editing .wrap{max-width:1100px;}
+  body.editing .masthead, body.editing .card:not(.teacher), body.editing .result, body.editing footer{max-width:620px; margin-left:auto; margin-right:auto;}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0;}
+  .tab{font-family:'Kanit',sans-serif; font-weight:600; font-size:15px; padding:10px 16px; border-radius:12px; border:2px solid var(--line); background:var(--paper); color:var(--ink-soft); cursor:pointer;}
+  .tab.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .pubbar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; border-radius:14px; background:var(--accent-soft); margin-top:12px;}
+  .pubbar .msg{flex:1; min-width:180px; font-size:14px; line-height:1.5;}
+  .pubbar.dirty{background:var(--warn-soft);}
+  .pubbar.dirty .msg{color:var(--warn-deep); font-weight:600;}
+  .t-box{border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; background:var(--paper);}
+  .t-row{display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;}
+  .t-row input[type=text]{padding:8px 10px; font-size:15px; border-width:1.5px;}
+  .t-row .grow{flex:1; min-width:140px;}
+  .t-row .w70{width:80px; flex:none;}
+  .mini{font-family:'Kanit',sans-serif; font-size:13.5px; font-weight:600; padding:7px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--paper-raised); color:var(--ink); cursor:pointer;}
+  .mini.danger{color:var(--warn-deep); border-color:var(--warn);}
+  .mini.on{background:var(--accent); color:#fff; border-color:var(--accent);}
+  textarea{width:100%; min-height:130px; font-family:'Sarabun',sans-serif; font-size:15px; padding:10px 12px; border-radius:12px; border:2px solid var(--line); background:var(--paper); color:var(--ink);}
+  .hint{font-size:13.5px; color:var(--ink-soft); line-height:1.65; margin:6px 0 10px;}
+  .gridwrap{overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:12px; background:var(--paper-raised);}
+  table.grid{border-collapse:separate; border-spacing:0; font-size:14px; min-width:100%;}
+  .grid th,.grid td{padding:5px 6px; border-bottom:1px solid var(--line); border-right:1px solid var(--line); background:var(--paper-raised); white-space:nowrap;}
+  .grid thead th{position:sticky; top:0; z-index:2; background:var(--accent-soft); font-family:'Kanit',sans-serif; font-weight:600; font-size:13px; text-align:center;}
+  .grid thead tr.r2 th{top:34px; font-weight:500;}
+  .grid .stick{position:sticky; left:0; z-index:1; text-align:left; min-width:210px; background:var(--paper-raised);}
+  .grid thead .stick{z-index:3; background:var(--accent-soft);}
+  .grid td.c{padding:3px;}
+  .cellbox{display:flex; gap:2px; align-items:center;}
+  .sc{width:56px; padding:6px 4px !important; font-size:15px !important; text-align:center; border-width:1.5px !important; border-radius:8px !important;}
+  .sc.over{border-color:var(--gold) !important;}
+  .sc.bad{border-color:var(--warn) !important;}
+  .mk{width:24px; height:30px; border:1.5px solid var(--line); background:var(--paper); color:var(--ink-soft); border-radius:8px; cursor:pointer; font-size:13px; padding:0;}
+  td.miss{background:var(--warn-soft) !important;}
+  td.miss .mk{background:var(--warn); border-color:var(--warn); color:#fff;}
+  .fk{width:24px; height:30px; border:1.5px solid var(--line); background:var(--paper); color:var(--ink-soft); border-radius:8px; cursor:pointer; font-size:13px; padding:0;}
+  td.flaw .fk{background:var(--gold); border-color:var(--gold); color:#222;}
+  td.flaw{background:rgba(214,164,25,0.16);}
+  .fnote{display:block; width:100%; min-width:120px; margin-top:3px; padding:4px 6px !important; font-size:12px !important; border-width:1.5px !important; border-radius:8px !important;}
+  .chip.flaw{color:var(--ink); background:rgba(214,164,25,0.2); border-color:var(--gold); font-weight:600;}
+  .flaw-box{border-radius:16px; padding:16px 18px; margin:-6px 0 22px; background:rgba(214,164,25,0.16); border:2px solid var(--gold); text-align:left;}
+  .flaw-box .fb-title{margin:0 0 8px; font-weight:700; font-size:16px; color:var(--ink);}
+  .flaw-box ul{margin:0; padding-left:20px; color:var(--ink);}
+  .flaw-box li{margin:4px 0; line-height:1.5;}
+  .flaw-box li small{display:block; color:var(--ink-soft); font-size:13px;}
+  .rt{font-family:'Kanit',sans-serif; font-weight:600; color:var(--accent-deep); text-align:center;}
+  .colflag{border:none; background:none; cursor:pointer; color:var(--warn-deep); font-size:13px; padding:0 2px;}
+  .s-list{max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:12px;}
+  .s-list .t-row{margin:0; padding:6px 10px; border-bottom:1px solid var(--line);}
+  .note-ok{color:var(--good-deep); font-size:14px; margin:8px 0;}
+  .note-bad{color:var(--warn-deep); font-size:14px; margin:8px 0; line-height:1.6;}
+  `;
+
+  var MARKUP = `
+  <div class="wrap">
+    <section class="card teacher" id="teacherPanel" hidden></section>
+    <div class="masthead">
+      <span class="stamp" id="stamp"></span>
+      <h1 id="pageTitle"></h1>
+      <p>กรอกเลขประจำตัวและเลือกห้องของนักเรียน เพื่อดูคะแนนเก็บรายหน่วยและงานที่ยังค้างส่ง</p>
+    </div>
+    <div class="card">
+      <form id="lookupForm" autocomplete="off">
+        <div class="field"><label for="studentId">เลขประจำตัวนักเรียน</label>
+          <input type="text" inputmode="numeric" id="studentId" placeholder="เช่น 47270"></div>
+        <div class="field"><label>ห้อง</label><div class="room-grid" id="roomGrid"></div></div>
+        <div class="error-msg" id="errorMsg"></div>
+        <button type="submit" class="submit-btn">ดูคะแนน</button>
+      </form>
+    </div>
+    <div class="result" id="resultCard">
+      <div class="card">
+        <div class="id-strip"><div><div class="name" id="rName">-</div><div class="meta" id="rMeta">-</div></div>
+          <button type="button" class="change-link" id="changeBtn">เปลี่ยนเลขประจำตัว</button></div>
+        <div id="heroWrap"></div>
+        <div class="collected-tile" id="collectedTile"></div>
+        <div id="unitsWrap"></div>
+      </div>
+    </div>
+    <footer id="footerNote"></footer>
+  </div>`;
+
+  // ---------- helpers ----------
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function str(v){ return v === null || v === undefined ? '' : String(v).trim(); }
+  function normDigits(v){ return str(v).replace(/[๐-๙]/g, function(d){ return String(d.charCodeAt(0) - 0x0e50); }); }
+  function r2(n){ return Math.round(n * 100) / 100; }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+  function normalize(d){
+    d = d && typeof d === 'object' ? d : {};
+    d.meta = d.meta || {};
+    d.config = d.config || {};
+    d.config.units = d.config.units || [];
+    d.config.next = d.config.next || 1;
+    d.rooms = d.rooms || [];
+    d.rooms.forEach(function(r){ r.students = r.students || []; r.students.forEach(function(s){ s.scores = s.scores || {}; s.miss = s.miss || {}; s.flaw = s.flaw || {}; }); });
+    return d;
+  }
+  var state = normalize(clone(DATA));
+  var published = JSON.stringify(state);
+  var dirty = false;
+  var STANDALONE = !(window.claude && window.claude.use);
+
+  function teacher(){ return str(state.meta.teacher) || 'ครู'; }
+  function newId(){ var id = 'i' + state.config.next; state.config.next++; return id; }
+  function allItems(){
+    var out = [];
+    state.config.units.forEach(function(u){ u.items.forEach(function(it){ out.push({ unit: u, item: it }); }); });
+    return out;
+  }
+  function unitColor(u, i){ return u.color || PALETTE[i % PALETTE.length]; }
+  function numVal(v){ return (typeof v === 'number' && isFinite(v)) ? v : null; }
+
+  function buildDoc(d){
+    var json = JSON.stringify(d).replace(/</g, '\\u003c').replace(/[\u2028]/g, '\\u2028').replace(/[\u2029]/g, '\\u2029');
+    var content = TITLE_TAG + FONT_LINKS + '<div id="root"></div><script>' + app.toString() + '\napp(' + json + ');\n<\/script>';
+    return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' + RESET + '</style></head><body>' + content + '</body></html>';
+  }
+
+  // ---------- mount ----------
+  var root = $('root');
+  var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  root.innerHTML = MARKUP;
+  var roomGrid = $('roomGrid'), errorMsg = $('errorMsg'), resultCard = $('resultCard'), idInput = $('studentId');
+  var selectedRoom = -1;
+
+  function paintMeta(){
+    $('stamp').textContent = '✎ ' + (str(state.meta.subject) || 'ห้องเรียน ม.6');
+    $('pageTitle').textContent = 'สมุดคะแนน' + teacher();
+    var when = '';
+    if (state.meta.updatedAt) { try { when = new Date(state.meta.updatedAt).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' }); } catch (e) {} }
+    $('footerNote').textContent = 'คะแนนอาจมีการปรับปรุงระหว่างภาคเรียน หากพบข้อผิดพลาดกรุณาแจ้ง' + teacher() + (when ? ' · อัปเดตล่าสุด ' + when : '');
+  }
+  function paintRooms(){
+    roomGrid.innerHTML = '';
+    var rooms = state.rooms.filter(function(r){ return r.students.length; });
+    if (!rooms.length) { roomGrid.innerHTML = '<span class="room-note">ยังไม่มีข้อมูลคะแนน ครูกำลังเตรียมข้อมูล กลับมาดูใหม่อีกครั้งนะคะ</span>'; return; }
+    state.rooms.forEach(function(r, i){
+      if (!r.students.length) return;
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = r.label; b.setAttribute('data-i', i);
+      if (i === selectedRoom) b.className = 'active';
+      roomGrid.appendChild(b);
+    });
+  }
+  roomGrid.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-i]') : null; if (!b) return;
+    selectedRoom = Number(b.getAttribute('data-i'));
+    Array.prototype.forEach.call(roomGrid.children, function(x){ x.classList.toggle('active', x === b); });
+  });
+  function showError(m){ errorMsg.textContent = m; errorMsg.classList.add('show'); }
+
+  // ---------- student view ----------
+  function viewModel(s){
+    var sections = [], missing = [], flaws = [], K = { collect: { tot: 0, max: 0, got: false, hide: false, sent: 0, all: 0 }, exam: { tot: 0, max: 0, got: false, hide: false, sent: 0, all: 0 } };
+    state.config.units.forEach(function(u, ui){
+      if (!u.items.length) return;
+      var kind = u.kind === 'exam' ? 'exam' : 'collect', k = K[kind];
+      var tot = 0, max = 0, got = false, hideU = false;
+      var items = u.items.map(function(it){
+        var v = numVal(s.scores[it.id]); var m = !!s.miss[it.id];
+        if (it.max) max += it.max;
+        if (v !== null) { tot += v; got = true; }
+        if (m) missing.push((str(u.title) || 'หน่วย') + ' - ' + it.label);
+        var fl = !!(s.flaw && Object.prototype.hasOwnProperty.call(s.flaw, it.id)), fnote = fl ? str(s.flaw[it.id]) : '';
+        if (fl) flaws.push({ name: (str(u.title) || 'หน่วย') + ' - ' + it.label, note: fnote });
+        if (it.hide) { hideU = true; k.hide = true; }
+        k.all++; if (v !== null && !m) k.sent++;
+        return { label: it.label, max: it.max, value: v, missing: m, hide: !!it.hide, flaw: fl, note: fnote };
+      });
+      k.max += max; if (got) { k.tot += tot; k.got = true; }
+      sections.push({ title: str(u.title) || 'หน่วย', max: max, total: got ? r2(tot) : null, items: items, hideTotal: hideU, color: unitColor(u, ui), kind: kind });
+    });
+    var tiles = [];
+    if (K.collect.all) tiles.push(K.collect.hide ? { big: K.collect.sent + '/' + K.collect.all, small: 'รายการเก็บคะแนนที่ส่งแล้ว' } : { big: K.collect.got ? r2(K.collect.tot) : '-', of: K.collect.max, small: 'คะแนนเก็บรวม' });
+    if (K.exam.all && !K.exam.hide) tiles.push({ big: K.exam.got ? r2(K.exam.tot) : '-', of: K.exam.max, small: 'คะแนนสอบรวม' });
+    if (K.exam.all && K.collect.all && !K.collect.hide && !K.exam.hide && (K.collect.got || K.exam.got)) tiles.push({ big: r2(K.collect.tot + K.exam.tot), of: K.collect.max + K.exam.max, small: 'รวมทั้งหมด' });
+    return { sections: sections, missing: missing, flaws: flaws, tiles: tiles };
+  }
+  function renderUnit(sec){
+    var pct = (sec.hideTotal || sec.total === null || !sec.max) ? 0 : Math.max(0, Math.min(100, sec.total / sec.max * 100));
+    var chips = sec.items.map(function(it){
+      if (it.hide) {
+        if (it.missing) return '<span class="chip missing">' + esc(it.label) + ' · ยังไม่ส่ง</span>';
+        if (it.value !== null) return '<span class="chip" style="color:var(--good-deep);border-color:var(--good);background:var(--good-soft)">' + esc(it.label) + ' · ส่งแล้ว ✓</span>';
+        return '<span class="chip">' + esc(it.label) + ' · รอตรวจ</span>';
+      }
+      if (it.value === null) return it.missing ? '<span class="chip missing">' + esc(it.label) + ' · ยังไม่ส่ง</span>' : '<span class="chip">' + esc(it.label) + ' <b>-</b></span>';
+      return '<span class="chip' + (it.missing ? ' missing' : '') + '">' + esc(it.label) + ' <b>' + esc(it.value) + (it.max ? '/' + esc(it.max) : '') + '</b>' + (it.missing ? ' · ค้าง' : '') + '</span>';
+    }).join('');
+    return '<div class="unit" style="--uc:' + sec.color + '"><div class="unit-head"><span class="u-title">' + esc(sec.title) + (sec.kind === 'exam' ? ' <span class="kindtag">สอบ</span>' : '') + '</span><span class="u-score">' + (sec.hideTotal ? '' : (sec.total === null ? '-' : esc(sec.total)) + (sec.max ? ' <span class="of">/ ' + esc(sec.max) + '</span>' : '')) + '</span></div>' +
+      (sec.max && !sec.hideTotal ? '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' : '') + '<div class="sub-items">' + chips + sec.items.filter(function(it){ return it.flaw; }).map(function(it){ return '<span class="chip flaw">⚠ ' + esc(it.label) + ' · ทำงานไม่เรียบร้อย' + (it.note ? ' : ' + esc(it.note) : '') + '</span>'; }).join('') + '</div></div>';
+  }
+  function dots(n, pal){ var o = ''; for (var i = 0; i < n; i++) { var z = 5 + Math.random() * 9; o += '<span style="width:' + z + 'px;height:' + z + 'px;left:' + Math.random() * 100 + '%;top:' + Math.random() * 100 + '%;background:' + pal[i % pal.length] + '"></span>'; } return o; }
+  function renderStudent(s, room){
+    var vm = viewModel(s), t = esc(teacher());
+    $('rName').textContent = s.name || '-';
+    $('rMeta').textContent = 'ห้อง ' + room.label + (s.no ? ' · เลขที่ ' + s.no : '') + ' · เลขประจำตัว ' + s.id;
+    $('heroWrap').innerHTML = vm.missing.length
+      ? '<div class="hero-banner is-warn"><span class="hero-icon">📌</span><p class="hero-title">มีงานค้างส่ง!</p><p class="hero-sub">ยังมี ' + vm.missing.length + ' รายการที่ต้องส่งให้ครบนะคะ รีบส่ง' + t + 'ด่วนเลยจ้า</p><div class="missing-list">' + vm.missing.map(function(m){ return '<span class="missing-chip">' + esc(m) + '</span>'; }).join('') + '</div></div>'
+      : '<div class="hero-banner is-good"><div class="confetti">' + dots(16, ['var(--accent)', 'var(--good)', 'var(--gold)']) + '</div><span class="hero-icon">🎉</span><p class="hero-title">เย่ๆๆ</p><p class="hero-sub">ขอบคุณ' + t + 'ที่เมตตา หนูไม่มีงานค้างแล้ว</p></div>';
+    if (vm.flaws.length) $('heroWrap').innerHTML += '<div class="flaw-box"><p class="fb-title">⚠ มีงานที่ทำไม่เรียบร้อย ' + vm.flaws.length + ' รายการ ต้องกลับไปแก้ไขนะ</p><ul>' + vm.flaws.map(function(f){ return '<li>' + esc(f.name) + (f.note ? '<small>หมายเหตุ: ' + esc(f.note) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>';
+    $('collectedTile').innerHTML = vm.tiles.map(function(t){ return '<div class="ct"><span class="big">' + esc(t.big) + (t.of ? '<span style="font-size:15px">/' + esc(t.of) + '</span>' : '') + '</span><span class="small">' + esc(t.small) + '</span></div>'; }).join('');
+    $('collectedTile').style.display = vm.tiles.length ? '' : 'none';
+    $('unitsWrap').innerHTML = vm.sections.map(renderUnit).join('');
+  }
+  $('lookupForm').addEventListener('submit', function(e){
+    e.preventDefault(); errorMsg.classList.remove('show');
+    var id = normDigits(idInput.value);
+    if (!id) { showError('กรุณากรอกเลขประจำตัวนักเรียน'); return; }
+    if (selectedRoom < 0) { showError('กรุณาเลือกห้องเรียน'); return; }
+    var room = state.rooms[selectedRoom], f = null;
+    if (room) room.students.forEach(function(s){ if (!f && s.id === id) f = s; });
+    if (!f) { resultCard.classList.remove('show'); showError('ไม่พบข้อมูล กรุณาตรวจสอบเลขประจำตัวและห้องอีกครั้ง'); return; }
+    renderStudent(f, room); resultCard.classList.add('show'); resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('changeBtn').addEventListener('click', function(){ resultCard.classList.remove('show'); idInput.value = ''; idInput.focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  // ---------- teacher mode ----------
+  var panel = $('teacherPanel');
+  var tab = 'grid', curRoom = 0, tStatus = { kind: '', msg: '' }, canEditFlag = false;
+
+  function saveDraft(){ try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch (e) {} }
+  function markDirty(){
+    dirty = JSON.stringify(state) !== published; saveDraft();
+    var bar = $('pubbar'); if (bar) { bar.className = 'pubbar' + (dirty ? ' dirty' : ''); $('pubmsg').textContent = dirty ? (STANDALONE ? 'มีการแก้ไขที่ยังไม่ได้ดาวน์โหลดและอัปโหลดขึ้น GitHub นักเรียนยังเห็นข้อมูลเดิม' : 'มีการแก้ไขที่ยังไม่ได้เผยแพร่ นักเรียนยังเห็นข้อมูลเดิม') : 'ข้อมูลตรงกับที่นักเรียนเห็นอยู่'; }
+  }
+  function afterChange(){ markDirty(); paintMeta(); paintRooms(); }
+
+  function setStatus(kind, msg){ tStatus = { kind: kind, msg: msg }; var el = $('tStatus'); if (el) { el.className = 't-status ' + kind; el.textContent = msg; } }
+
+  function renderTeacher(){
+    var tabs = [['export', '4 ส่งออก Excel'], ['grid', '3 กรอกคะแนน'], ['roster', '2 นักเรียน'], ['struct', '1 โครงสร้างคะแนน'], ['meta', 'ชื่อครู']];
+    tabs.sort(function(a, b){ return a[1] < b[1] ? -1 : 1; });
+    var h = '<div class="t-head"><span class="t-badge">โหมดครู</span><span class="t-sub">เห็นเฉพาะผู้ที่มีสิทธิ์แก้ไขหน้านี้ นักเรียนไม่เห็นส่วนนี้</span></div>';
+    h += '<div class="tabs">' + tabs.map(function(t){ return '<button type="button" class="tab' + (tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>';
+    h += '<div id="tBody"></div>';
+    h += '<div class="pubbar" id="pubbar"><span class="msg" id="pubmsg"></span><button type="button" class="btn primary" id="pubBtn">' + (STANDALONE ? 'ดาวน์โหลดไฟล์ข้อมูลใหม่' : 'เผยแพร่ให้นักเรียนดู') + '</button></div>';
+    h += '<div class="t-status" id="tStatus" role="status"></div>';
+    panel.innerHTML = h;
+    renderBody(); markDirty(); setStatus(tStatus.kind, tStatus.msg);
+  }
+
+  function renderBody(){
+    var el = $('tBody');
+    if (tab === 'struct') el.innerHTML = structHTML();
+    else if (tab === 'roster') el.innerHTML = rosterHTML();
+    else if (tab === 'meta') el.innerHTML = metaHTML();
+    else if (tab === 'export') el.innerHTML = exportHTML();
+    else el.innerHTML = gridHTML();
+  }
+
+  function metaHTML(){
+    return '<div class="t-box"><div class="field"><label for="mTeacher">ชื่อครู (ขึ้นในข้อความถึงนักเรียน)</label><input type="text" id="mTeacher" value="' + esc(state.meta.teacher || '') + '" placeholder="เช่น ครูสมศรี"></div>' +
+      '<div class="field" style="margin-top:12px"><label for="mSubject">ข้อความบนตราหัวเว็บ</label><input type="text" id="mSubject" value="' + esc(state.meta.subject || '') + '" placeholder="เช่น ภาษาไทย ม.6"></div></div>';
+  }
+
+  function structHTML(){
+    var h = '<p class="hint">ตั้งหน่วยการเรียนและงานในแต่ละหน่วยเอง กรอกชื่อและคะแนนเต็มของแต่ละงาน เว็บจะรวมคะแนนให้อัตโนมัติ ส่วนที่เป็นสอบปลายภาคหรือเกรดไม่ต้องใส่ เพราะนักเรียนจะเห็นเฉพาะคะแนนเก็บ</p>';
+    h += '<div class="t-row"><button type="button" class="mini" data-act="hideall">ซ่อนคะแนนทุกงาน</button><button type="button" class="mini" data-act="showall">โชว์คะแนนทุกงาน</button></div><p class="hint">ถ้าติ๊ก "ซ่อนคะแนน" นักเรียนจะเห็นแค่ ส่งแล้ว / ยังไม่ส่ง / รอตรวจ (ยังไม่มีคะแนนและไม่ได้ติ๊กค้าง) แต่คุณครูยังกรอกและเก็บคะแนนไว้ตามปกติ ข้อควรรู้: ข้อมูลยังอยู่ในหน้าเว็บ ผู้ที่เปิด source ได้อาจเห็นคะแนนที่ซ่อนไว้</p>';
+    state.config.units.forEach(function(u, ui){
+      h += '<div class="t-box"><div class="t-row"><input type="text" class="grow" data-f="utitle" data-u="' + ui + '" value="' + esc(u.title || '') + '" placeholder="ชื่อหน่วย เช่น หน่วยที่ 1" aria-label="ชื่อหน่วย">' +
+        '<button type="button" class="mini danger" data-act="delunit" data-u="' + ui + '">ลบหน่วย</button></div>' + unitOptsHTML(u, ui);
+      u.items.forEach(function(it, ii){
+        h += '<div class="t-row"><input type="text" class="grow" data-f="ilabel" data-u="' + ui + '" data-ii="' + ii + '" value="' + esc(it.label) + '" placeholder="ชื่องาน เช่น ใบงาน" aria-label="ชื่องาน">' +
+          '<input type="text" class="w70" inputmode="decimal" data-f="imax" data-u="' + ui + '" data-ii="' + ii + '" value="' + esc(it.max || '') + '" placeholder="เต็ม" aria-label="คะแนนเต็ม">' +
+          '<label style="font-size:13.5px;white-space:nowrap"><input type="checkbox" data-f="ihide" data-u="' + ui + '" data-ii="' + ii + '"' + (it.hide ? ' checked' : '') + '> ซ่อนคะแนน</label>' +
+          '<button type="button" class="mini danger" data-act="delitem" data-u="' + ui + '" data-ii="' + ii + '">ลบ</button></div>';
+      });
+      h += '<button type="button" class="mini" data-act="additem" data-u="' + ui + '">+ เพิ่มงานในหน่วยนี้</button></div>';
+    });
+    h += '<button type="button" class="btn ghost" data-act="addunit">+ เพิ่มหน่วย</button>';
+    var tm = 0; allItems().forEach(function(x){ tm += x.item.max || 0; });
+    h += '<p class="hint">คะแนนเก็บรวมทั้งหมดเต็ม <b>' + r2(tm) + '</b></p>';
+    return h;
+  }
+
+  function unitOptsHTML(u, ui){
+    var h = '<div class="t-row"><select class="sel" data-f="ukind" data-u="' + ui + '" aria-label="ประเภท"><option value="collect"' + (u.kind === 'exam' ? '' : ' selected') + '>คะแนนเก็บ</option><option value="exam"' + (u.kind === 'exam' ? ' selected' : '') + '>คะแนนสอบ (กลางภาค/ปลายภาค)</option></select><span style="font-size:13.5px;color:var(--ink-soft)">สี:</span>';
+    PALETTE.forEach(function(c){ h += '<button type="button" class="sw' + (unitColor(u, ui) === c ? ' on' : '') + '" style="background:' + c + '" data-act="ucolor" data-u="' + ui + '" data-c="' + c + '" aria-label="สี ' + c + '"></button>'; });
+    return h + '</div>';
+  }
+  var copyUnit = 'all';
+  function exportHTML(){
+    var h = '<p class="hint">ส่งออกคะแนนจริงทั้งหมด (รวมงานที่ซ่อนจากนักเรียน) เพื่อนำไปกรอกใน SGS หรือระบบของโรงเรียน ช่องที่ติ๊กค้างส่งจะเป็นสีแดงในไฟล์ Excel และมีคอลัมน์ "งานค้างส่ง" สรุปให้</p><div class="tabs">';
+    state.rooms.forEach(function(r, i){ h += '<button type="button" class="tab' + (i === curRoom ? ' on' : '') + '" data-room="' + i + '">' + esc(r.label) + '</button>'; });
+    h += '</div>';
+    var room = state.rooms[curRoom];
+    if (!room || !allItems().length) return h + '<p class="hint">ยังไม่มีห้องหรือโครงสร้างคะแนนให้ส่งออก</p>';
+    h += '<div class="t-box"><b>ไฟล์ Excel</b><div class="btn-row" style="margin-top:8px"><button type="button" class="btn primary" data-act="xl1">ดาวน์โหลดห้อง ' + esc(room.label) + '</button><button type="button" class="btn ghost" data-act="xlall">ดาวน์โหลดทุกห้อง (1 ห้อง = 1 ชีต)</button></div><div id="xlRes"></div></div>';
+    h += '<div class="t-box"><b>คัดลอกไปวางใน SGS (ห้อง ' + esc(room.label) + ')</b><div class="t-row" style="margin-top:8px"><select class="sel" id="copyUnit"><option value="all"' + (copyUnit === 'all' ? ' selected' : '') + '>ทุกหน่วย</option>';
+    state.config.units.forEach(function(u, ui){ if (u.items.length) h += '<option value="' + ui + '"' + (String(ui) === copyUnit ? ' selected' : '') + '>' + esc(u.title || 'หน่วย') + '</option>'; });
+    h += '</select><button type="button" class="mini" data-act="mkcopy">สร้างตาราง</button><button type="button" class="mini" data-act="docopy">คัดลอก</button></div><textarea id="copyBox" readonly placeholder="กด สร้างตาราง แล้วกด คัดลอก จากนั้นวางใน Excel หรือ SGS (แต่ละช่องคั่นด้วยแท็บ)"></textarea><div id="copyRes"></div></div>';
+    return h;
+  }
+  function roomMatrix(room, onlyUnit){
+    var cols = [], head1 = ['เลขที่', 'เลขประจำตัว', 'ชื่อ-สกุล'], head2 = ['', '', ''], rows = [], flags = [];
+    var sumC = false, sumE = false;
+    var units = state.config.units.filter(function(u, ui){ return u.items.length && (onlyUnit === undefined || onlyUnit === 'all' || String(ui) === String(onlyUnit)); });
+    units.forEach(function(u){
+      u.items.forEach(function(it, k){ head1.push(k === 0 ? (u.title || 'หน่วย') + (u.kind === 'exam' ? ' (สอบ)' : '') : ''); head2.push(it.label + (it.max ? ' (' + it.max + ')' : '')); cols.push({ it: it }); });
+      head1.push(''); head2.push('รวม' + (u.max ? '' : '')); cols.push({ unit: u });
+      if (u.kind === 'exam') sumE = true; else sumC = true;
+    });
+    var full = onlyUnit === undefined || onlyUnit === 'all';
+    if (full && sumC) { head1.push('สรุป'); head2.push('รวมคะแนนเก็บ'); cols.push({ tot: 'collect' }); }
+    if (full && sumE) { head1.push(''); head2.push('รวมคะแนนสอบ'); cols.push({ tot: 'exam' }); }
+    if (full && sumC && sumE) { head1.push(''); head2.push('รวมทั้งหมด'); cols.push({ tot: 'all' }); }
+    head1.push(''); head2.push('งานค้างส่ง'); cols.push({ miss: 1 });
+    room.students.forEach(function(s){
+      var row = [s.no ? Number(s.no) || s.no : '', s.id, s.name], fl = [0, 0, 0], tc = 0, te = 0, gc = false, ge = false, ml = [];
+      var ut = 0, ug = false;
+      units.forEach(function(u){
+        ut = 0; ug = false;
+        u.items.forEach(function(it){
+          var v = numVal(s.scores[it.id]); row.push(v === null ? '' : v); fl.push(s.miss[it.id] ? 1 : 0);
+          if (v !== null) { ut += v; ug = true; } if (s.miss[it.id]) ml.push((u.title || 'หน่วย') + ' - ' + it.label);
+        });
+        row.push(ug ? r2(ut) : ''); fl.push(0);
+        if (ug) { if (u.kind === 'exam') { te += ut; ge = true; } else { tc += ut; gc = true; } }
+      });
+      cols.forEach(function(c, ci){
+        if (c.tot) { var v2 = c.tot === 'collect' ? (gc ? r2(tc) : '') : c.tot === 'exam' ? (ge ? r2(te) : '') : ((gc || ge) ? r2(tc + te) : ''); row.splice(3 + ci, 0, v2); fl.splice(3 + ci, 0, 0); }
+        if (c.miss) { row.splice(3 + ci, 0, ml.join(', ')); fl.splice(3 + ci, 0, 0); }
+      });
+      rows.push(row); flags.push(fl);
+    });
+    return { head1: head1, head2: head2, rows: rows, flags: flags };
+  }
+  function sheetName(n, used){ var b = String(n).replace(/[\\\/\?\*\[\]:]/g, '-').slice(0, 28) || 'ห้อง', nm = b, k = 2; while (used[nm]) { nm = b + '-' + k++; } used[nm] = 1; return nm; }
+  function makeWorkbook(X, rooms){
+    var wb = new X.Workbook(), used = {};
+    rooms.forEach(function(room){
+      var ws = wb.addWorksheet(sheetName(room.label, used)), m = roomMatrix(room);
+      var r1 = ws.addRow(m.head1), r2_ = ws.addRow(m.head2);
+      [r1, r2_].forEach(function(r){ r.font = { bold: true }; r.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; r.eachCell(function(c){ c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCE6FF' } }; }); });
+      m.rows.forEach(function(row, ri){ var xr = ws.addRow(row); xr.eachCell({ includeEmpty: true }, function(c, cn){ if (m.flags[ri][cn - 1]) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF0000' } }; }); });
+      ws.getColumn(1).width = 7; ws.getColumn(2).width = 13; ws.getColumn(3).width = 30;
+      for (var c = 4; c <= m.head2.length; c++) ws.getColumn(c).width = c === m.head2.length ? 38 : 13;
+      ws.views = [{ state: 'frozen', xSplit: 3, ySplit: 2 }];
+    });
+    return wb;
+  }
+  function doExport(all){
+    var out = $('xlRes'); out.innerHTML = '<div class="hint">กำลังสร้างไฟล์…</div>';
+    var rooms = all ? state.rooms.filter(function(r){ return r.students.length; }) : [state.rooms[curRoom]];
+    Promise.all([loadExcelJS(), (window.claude && window.claude.use) ? window.claude.use('downloads') : Promise.resolve(null)]).then(function(arr){
+      var X = arr[0], dl = arr[1];
+      if (!dl) { out.innerHTML = '<div class="note-bad">เบราว์เซอร์นี้ดาวน์โหลดไฟล์ไม่ได้ ใช้ปุ่ม "คัดลอก" ด้านล่างแทน</div>'; return; }
+      return makeWorkbook(X, rooms).xlsx.writeBuffer().then(function(buf){
+        return dl.save({ filename: (all ? 'คะแนนทุกห้อง' : 'คะแนน-' + String(rooms[0].label).replace(/[\\\/:*?"<>|]/g, '-')) + '.xlsx', data: buf }).then(function(){ out.innerHTML = '<div class="note-ok">บันทึกไฟล์แล้ว</div>'; });
+      });
+    }).catch(function(err){ out.innerHTML = '<div class="note-bad">' + (err && err.code === 'declined' ? 'ยกเลิกการบันทึก' : 'สร้างไฟล์ไม่สำเร็จ ' + esc(err && err.message ? err.message : '')) + '</div>'; });
+  }
+  function mkCopy(){
+    var room = state.rooms[curRoom], u = $('copyUnit').value; copyUnit = u;
+    var m = roomMatrix(room, u), lines = [];
+    var keep = []; m.head2.forEach(function(x, i){ keep.push(i); });
+    lines.push(m.head1.join('\t')); lines.push(m.head2.join('\t'));
+    m.rows.forEach(function(r){ lines.push(r.map(function(c){ return String(c).replace(/[\t\r\n]+/g, ' '); }).join('\t')); });
+    $('copyBox').value = lines.join('\n'); $('copyRes').innerHTML = '<div class="hint">สร้างตารางแล้ว ' + m.rows.length + ' แถว กด "คัดลอก" ได้เลย</div>';
+  }
+  function doCopy(){
+    var box = $('copyBox'); if (!box.value) mkCopy();
+    box.focus(); box.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    var done = function(){ $('copyRes').innerHTML = '<div class="note-ok">คัดลอกแล้ว นำไปวางใน Excel หรือ SGS ได้เลย</div>'; };
+    if (ok) { done(); return; }
+    try { navigator.clipboard.writeText(box.value).then(done, function(){ $('copyRes').innerHTML = '<div class="note-bad">คัดลอกอัตโนมัติไม่ได้ ข้อความถูกเลือกไว้แล้ว กด Ctrl+C (หรือ Cmd+C) เอง</div>'; }); }
+    catch (e) { $('copyRes').innerHTML = '<div class="note-bad">คัดลอกอัตโนมัติไม่ได้ ข้อความถูกเลือกไว้แล้ว กด Ctrl+C เอง</div>'; }
+  }
+
+  function rosterHTML(){
+    var h = '<div class="t-box"><b>นำเข้ารายชื่อจากไฟล์ Excel (.xlsx)</b><p class="hint">ไฟล์ที่มีเลขประจำตัวและชื่อ แต่ละชีตจะกลายเป็น 1 ห้อง โดยใช้ชื่อชีตเป็นชื่อห้อง (ถ้ามีห้องชื่อเดียวกันอยู่แล้วจะเพิ่มเข้าไป ไม่ซ้ำคนเดิม) ถ้าชื่อชีตไม่ตรงใจให้เปลี่ยนชื่อชีตในไฟล์ก่อน</p><input type="file" id="rosterFile" accept=".xlsx"><div id="fileRes"></div></div>' +
+      '<div class="tabs">';
+    state.rooms.forEach(function(r, i){ h += '<button type="button" class="tab' + (i === curRoom ? ' on' : '') + '" data-room="' + i + '">' + esc(r.label) + ' (' + r.students.length + ')</button>'; });
+    h += '</div><div class="t-box"><div class="t-row"><input type="text" class="grow" id="newRoom" placeholder="ชื่อห้องใหม่ เช่น 601" aria-label="ชื่อห้อง"><button type="button" class="mini" data-act="addroom">+ เพิ่มห้อง</button>';
+    if (state.rooms.length) h += '<button type="button" class="mini danger" data-act="delroom">ลบห้องที่เลือก</button>';
+    h += '</div></div>';
+    var room = state.rooms[curRoom];
+    if (!room) return h + '<p class="hint">เริ่มจากเพิ่มห้องก่อน</p>';
+    h += '<div class="t-box"><b>วางรายชื่อห้อง ' + esc(room.label) + '</b><p class="hint">คัดลอกรายชื่อจากไฟล์ PDF หรือ Excel มาวางที่นี่ บรรทัดละคน ต้องมีเลขประจำตัว (ตัวเลข 4 หลักขึ้นไป) และชื่อ จะมีเลขที่นำหน้าหรือไม่ก็ได้ เช่น <code>1 47270 เด็กชายสมชาย ใจดี</code></p>' +
+      '<textarea id="pasteBox" placeholder="วางรายชื่อที่นี่"></textarea><div class="btn-row" style="margin-top:8px"><button type="button" class="btn primary" data-act="paste">เพิ่มรายชื่อ</button></div><div id="pasteRes"></div></div>';
+    h += '<div class="t-box"><b>เพิ่มทีละคน</b><div class="t-row" style="margin-top:8px"><input type="text" class="w70" id="oneNo" placeholder="เลขที่" inputmode="numeric"><input type="text" id="oneId" class="w70" style="width:110px" placeholder="เลขประจำตัว" inputmode="numeric"><input type="text" class="grow" id="oneName" placeholder="ชื่อ-สกุล"><button type="button" class="mini" data-act="addone">+ เพิ่ม</button></div></div>';
+    h += '<div class="s-list">' + room.students.map(function(s, i){
+      return '<div class="t-row"><span style="width:34px;color:var(--ink-soft)">' + esc(s.no || '') + '</span><span style="width:70px">' + esc(s.id) + '</span><span class="grow">' + esc(s.name) + '</span><button type="button" class="mini danger" data-act="delstu" data-s="' + i + '">ลบ</button></div>';
+    }).join('') + '</div>';
+    return h;
+  }
+
+  function gridHTML(){
+    var items = allItems();
+    var h = '<div class="tabs">';
+    state.rooms.forEach(function(r, i){ h += '<button type="button" class="tab' + (i === curRoom ? ' on' : '') + '" data-room="' + i + '">' + esc(r.label) + '</button>'; });
+    h += '</div>';
+    var room = state.rooms[curRoom];
+    if (!state.rooms.length || !items.length) return h + '<p class="hint">ยังกรอกคะแนนไม่ได้ ให้ตั้ง "1 โครงสร้างคะแนน" และ "2 นักเรียน" ก่อน</p>';
+    if (!room.students.length) return h + '<p class="hint">ห้องนี้ยังไม่มีรายชื่อ ไปที่แท็บ "2 นักเรียน"</p>';
+    h += '<p class="hint">พิมพ์คะแนนในช่อง กด Tab หรือ Enter เพื่อไปช่องถัดไป ปุ่มธง ⚑ ข้างช่อง = ติ๊กว่า "ค้างส่ง" (ช่องจะเป็นสีแดง) ปุ่ม ⚠ = ติ๊กว่า "ทำงานไม่เรียบร้อย" (ช่องจะเป็นสีเหลือง) แล้วพิมพ์หมายเหตุให้นักเรียนเห็นได้ในช่องที่โผล่ขึ้นมา ปุ่ม ⚑ ที่หัวคอลัมน์ = ติ๊กค้างส่งให้ทุกคนที่ยังไม่มีคะแนนในงานนั้น</p><div class="gridwrap"><table class="grid"><thead><tr><th class="stick" rowspan="2">นักเรียน</th>';
+    state.config.units.forEach(function(u, ui){ if (u.items.length) h += '<th colspan="' + (u.items.length + 1) + '" style="box-shadow:inset 0 5px 0 ' + unitColor(u, ui) + '">' + esc(u.title || 'หน่วย') + (u.kind === 'exam' ? ' (สอบ)' : '') + '</th>'; });
+    h += '<th rowspan="2">รวม</th></tr><tr class="r2">';
+    state.config.units.forEach(function(u, ui){
+      var bc = unitColor(u, ui);
+      u.items.forEach(function(it){ h += '<th style="border-bottom:3px solid ' + bc + '">' + esc(it.label) + (it.max ? ' (' + esc(it.max) + ')' : '') + ' <button type="button" class="colflag" data-act="colflag" data-i="' + it.id + '" title="ติ๊กค้างส่งให้ทุกคนที่ยังไม่มีคะแนน">⚑</button></th>'; });
+      if (u.items.length) h += '<th style="border-bottom:3px solid ' + bc + '">รวม</th>';
+    });
+    h += '</tr></thead><tbody>';
+    room.students.forEach(function(s, si){ h += rowHTML(s, si); });
+    h += '</tbody></table></div>';
+    return h;
+  }
+
+  function rowHTML(s, si){
+    var h = '<tr data-s="' + si + '"><td class="stick">' + esc(s.no ? s.no + '. ' : '') + esc(s.name) + ' <small style="color:var(--ink-soft)">' + esc(s.id) + '</small></td>';
+    var grand = 0, gotAny = false;
+    state.config.units.forEach(function(u){
+      if (!u.items.length) return;
+      var t = 0, got = false;
+      u.items.forEach(function(it){
+        var v = numVal(s.scores[it.id]); if (v !== null) { t += v; got = true; }
+        h += cellHTML(s, it, si);
+      });
+      if (got) { grand += t; gotAny = true; }
+      h += '<td class="rt" data-ut="' + u.items[0].id + '">' + (got ? r2(t) : '') + '</td>';
+    });
+    h += '<td class="rt" data-gt="1">' + (gotAny ? r2(grand) : '') + '</td></tr>';
+    return h;
+  }
+  function cellHTML(s, it, si){
+    var v = s.scores[it.id], m = !!s.miss[it.id], fx = Object.prototype.hasOwnProperty.call(s.flaw || {}, it.id), fv = fx ? str(s.flaw[it.id]) : '';
+    return '<td class="c' + (m ? ' miss' : '') + (fx ? ' flaw' : '') + '" data-ci="' + it.id + '"><div class="cellbox"><input type="text" class="sc" inputmode="decimal" data-i="' + it.id + '" data-s="' + si + '" value="' + (v === null || v === undefined ? '' : esc(v)) + '" aria-label="คะแนน ' + esc(it.label) + ' ของ ' + esc(s.name) + '">' +
+      '<button type="button" class="mk" data-act="mk" data-i="' + it.id + '" data-s="' + si + '" aria-pressed="' + m + '" title="ค้างส่ง">⚑</button>' +
+      '<button type="button" class="fk" data-act="fl" data-i="' + it.id + '" data-s="' + si + '" aria-pressed="' + fx + '" title="ทำงานไม่เรียบร้อย">⚠</button></div>' +
+      (fx ? '<input type="text" class="fnote" data-i="' + it.id + '" data-s="' + si + '" value="' + esc(fv) + '" placeholder="หมายเหตุ เช่น ขาดหน้า 5-6" aria-label="หมายเหตุงานไม่เรียบร้อย ' + esc(it.label) + ' ของ ' + esc(s.name) + '">' : '') + '</td>';
+  }
+  function refreshRow(si){
+    var room = state.rooms[curRoom], s = room.students[si];
+    var tr = panel.querySelector('tr[data-s="' + si + '"]'); if (!tr) return;
+    var grand = 0, gotAny = false;
+    state.config.units.forEach(function(u){
+      if (!u.items.length) return;
+      var t = 0, got = false;
+      u.items.forEach(function(it){ var v = numVal(s.scores[it.id]); if (v !== null) { t += v; got = true; } });
+      if (got) { grand += t; gotAny = true; }
+      var c = tr.querySelector('td[data-ut="' + u.items[0].id + '"]'); if (c) c.textContent = got ? r2(t) : '';
+    });
+    var g = tr.querySelector('td[data-gt]'); if (g) g.textContent = gotAny ? r2(grand) : '';
+  }
+  function findItem(id){ var f = null; allItems().forEach(function(x){ if (x.item.id === id) f = x.item; }); return f; }
+
+  // roster parser
+  function parseRoster(text){
+    var ok = [], bad = [];
+    normDigits(text).split(/\r?\n/).forEach(function(line){
+      line = line.replace(/[\t,;|]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!line) return;
+      var m = /(?:^|\s)(\d{4,})(?=\s|$)/.exec(line);
+      if (!m) { bad.push(line); return; }
+      var id = m[1], before = line.slice(0, m.index).trim(), after = line.slice(m.index + m[0].length).trim();
+      var no = '', name = '';
+      var nm = /^(\d{1,3})[.)]?(?:\s+(.*))?$/.exec(before);
+      if (nm) { no = nm[1]; name = ((nm[2] || '') + ' ' + after).trim(); } else { name = (before + ' ' + after).trim(); }
+      var tm = /^(\d{1,3})[.)]?\s+(.+)$/.exec(name);
+      if (!no && tm && !before) { no = tm[1]; name = tm[2]; }
+      if (!name) { bad.push(line); return; }
+      ok.push({ no: no, id: id, name: name });
+    });
+    return { ok: ok, bad: bad };
+  }
+  function addStudents(room, list){
+    var have = {}, added = 0, dup = [];
+    room.students.forEach(function(s){ have[s.id] = 1; });
+    list.forEach(function(p){ if (have[p.id]) { dup.push(p.id); return; } have[p.id] = 1; room.students.push({ no: p.no, id: p.id, name: p.name, scores: {}, miss: {} }); added++; });
+    return { added: added, dup: dup };
+  }
+
+  // roster from xlsx
+  function loadExcelJS(){
+    if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+    return new Promise(function(res, rej){
+      var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+      sc.onload = function(){ window.ExcelJS ? res(window.ExcelJS) : rej(new Error('x')); };
+      sc.onerror = function(){ rej(new Error('โหลดตัวอ่านไฟล์ไม่สำเร็จ')); };
+      document.head.appendChild(sc);
+    });
+  }
+  function cellText(c, X){
+    if (c.type === X.ValueType.Merge) return '';
+    var v = c.value; if (v === null || v === undefined) return '';
+    if (typeof v === 'object') { if (v instanceof Date) return ''; if ('result' in v) v = v.result; else if (v.richText) v = v.richText.map(function(t){ return t.text; }).join(''); else if ('text' in v) v = v.text; else return ''; }
+    return v === null || v === undefined || typeof v === 'object' ? '' : String(v);
+  }
+  function importRosterFile(file){
+    var out = $('fileRes'); out.innerHTML = '<div class="hint">กำลังอ่านไฟล์…</div>';
+    loadExcelJS().then(function(X){ return file.arrayBuffer().then(function(buf){ var wb = new X.Workbook(); return wb.xlsx.load(buf).then(function(){
+      var msgs = [], total = 0;
+      wb.eachSheet(function(ws){
+        var r = { ok: [], bad: [] };
+        ws.eachRow({ includeEmpty: false }, function(row, rn){
+          if (rn > 600) return; var cells = [];
+          row.eachCell({ includeEmpty: false }, function(c, cn){ if (cn <= 12) { var t = normDigits(cellText(c, X)).trim(); if (t) cells.push(t); } });
+          var k = -1; for (var q = 0; q < cells.length; q++) { if (/^\d{4,7}$/.test(cells[q])) { k = q; break; } }
+          if (k < 0) return;
+          var name = cells.slice(k + 1, k + 4).join(' ').replace(/\s+/g, ' ').trim();
+          if (!name) return;
+          var no = (k > 0 && /^\d{1,3}$/.test(cells[k - 1])) ? cells[k - 1] : '';
+          r.ok.push({ no: no, id: cells[k], name: name });
+        });
+        if (!r.ok.length) { msgs.push('ชีต ' + esc(ws.name) + ': ไม่พบรายชื่อ (ข้าม)'); return; }
+        var room = null; state.rooms.forEach(function(x){ if (x.label === ws.name) room = x; });
+        if (!room) { room = { label: ws.name, students: [] }; state.rooms.push(room); }
+        var res = addStudents(room, r.ok); total += res.added;
+        msgs.push('ชีต ' + esc(ws.name) + ': เพิ่ม ' + res.added + ' คน' + (res.dup.length ? ' (ข้ามซ้ำ ' + res.dup.length + ')' : ''));
+      });
+      curRoom = Math.max(0, Math.min(curRoom, state.rooms.length - 1));
+      renderBody(); afterChange();
+      $('fileRes').innerHTML = '<div class="note-ok">เพิ่มรายชื่อรวม ' + total + ' คน<br>' + msgs.join('<br>') + '</div><div class="hint">ตรวจรายชื่อด้านล่างว่าครบและชื่อถูกต้อง</div>';
+    }); }); }).catch(function(err){ out.innerHTML = '<div class="note-bad">อ่านไฟล์ไม่สำเร็จ ' + esc(err && err.message ? err.message : '') + '</div>'; });
+  }
+  panel.addEventListener('change', function(e){ if (e.target && e.target.id === 'rosterFile' && e.target.files && e.target.files[0]) importRosterFile(e.target.files[0]); });
+
+  // publish
+  function publishError(err){
+    var c = err && err.code;
+    if (c === 'not_writer' || c === 'not_granted' || c === 'not_declared' || c === 'consent_required' || c === 'capability_disabled' || c === 'capability_removed') return 'บัญชีนี้ไม่มีสิทธิ์แก้ไขหน้านี้ ให้เจ้าของหน้าเพิ่มสิทธิ์ Editor ผ่านปุ่ม Share';
+    if (c === 'conflict') return 'มีการเผยแพร่เวอร์ชันใหม่ไปก่อนหน้านี้ หน้านี้จะโหลดใหม่เอง ข้อความที่แก้ไว้ยังอยู่ในฉบับร่าง ให้เปิดแล้วเผยแพร่อีกครั้ง';
+    if (c === 'too_large') return 'ข้อมูลใหญ่เกินไป';
+    if (c === 'rate_limited') return 'เผยแพร่ถี่เกินไป รอสักครู่แล้วลองใหม่';
+    return 'เผยแพร่ไม่สำเร็จ ลองใหม่อีกครั้ง';
+  }
+  function doPublish(){
+    var nd = clone(state); nd.meta.updatedAt = new Date().toISOString();
+    if (STANDALONE) {
+      try {
+        var blob = new Blob([buildDoc(nd)], { type: 'text/html;charset=utf-8' }), a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove();
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        setStatus('ok', 'ดาวน์โหลดไฟล์ index.html แล้ว ให้นำไปอัปโหลดทับไฟล์เดิมใน GitHub (Add file > Upload files) นักเรียนจะเห็นข้อมูลใหม่หลังรอประมาณ 1-2 นาที');
+      } catch (e) { setStatus('err', 'ดาวน์โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+      return;
+    }
+    var btn = $('pubBtn'); btn.disabled = true; setStatus('info', 'กำลังเผยแพร่…');
+    var p;
+    if (!window.claude || !window.claude.use) p = Promise.reject({ code: 'not_granted' });
+    else p = window.claude.use('artifact').then(function(a){ if (!a) return Promise.reject({ code: 'not_granted' }); return a.publish(buildDoc(nd)); });
+    p.then(function(){ try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} setStatus('ok', 'เผยแพร่แล้ว กำลังโหลดหน้าใหม่…'); })
+     .catch(function(err){ btn.disabled = false; setStatus('err', publishError(err)); });
+  }
+
+  // events
+  panel.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    if (t.id === 'pubBtn') { doPublish(); return; }
+    var tb = t.getAttribute('data-tab'); if (tb) { tab = tb; renderTeacher(); return; }
+    var rm = t.getAttribute('data-room'); if (rm !== null) { curRoom = Number(rm); renderBody();  return; }
+    var act = t.getAttribute('data-act'); if (!act) return;
+    var u = Number(t.getAttribute('data-u')), ii = Number(t.getAttribute('data-ii')), room = state.rooms[curRoom];
+    if (act === 'addunit') { state.config.units.push({ title: 'หน่วยที่ ' + (state.config.units.length + 1), items: [], kind: 'collect' }); renderBody(); afterChange(); }
+    else if (act === 'delunit') { state.config.units.splice(u, 1); renderBody(); afterChange(); }
+    else if (act === 'hideall' || act === 'showall') { allItems().forEach(function(x){ x.item.hide = act === 'hideall'; }); renderBody(); afterChange(); }
+    else if (act === 'ucolor') { state.config.units[u].color = t.getAttribute('data-c'); renderBody(); afterChange(); }
+    else if (act === 'xl1') { doExport(false); }
+    else if (act === 'xlall') { doExport(true); }
+    else if (act === 'mkcopy') { mkCopy(); }
+    else if (act === 'docopy') { doCopy(); }
+    else if (act === 'additem') { state.config.units[u].items.push({ id: newId(), label: 'งานที่ ' + (state.config.units[u].items.length + 1), max: 5 }); renderBody(); afterChange(); }
+    else if (act === 'delitem') { state.config.units[u].items.splice(ii, 1); renderBody(); afterChange(); }
+    else if (act === 'addroom') { var n = str($('newRoom').value); if (n) { state.rooms.push({ label: n, students: [] }); curRoom = state.rooms.length - 1; renderBody(); afterChange(); } }
+    else if (act === 'delroom') { if (room && (!room.students.length || t.getAttribute('data-sure'))) { state.rooms.splice(curRoom, 1); curRoom = 0; renderBody(); afterChange(); } else if (room) { t.setAttribute('data-sure', '1'); t.textContent = 'กดอีกครั้งเพื่อลบห้องและรายชื่อทั้งหมด'; } }
+    else if (act === 'paste') { var r = parseRoster($('pasteBox').value), res = addStudents(room, r.ok); renderBody(); afterChange(); var rr = $('pasteRes'); rr.innerHTML = '<div class="note-ok">เพิ่มแล้ว ' + res.added + ' คน' + (res.dup.length ? ' · ข้ามเลขประจำตัวซ้ำ ' + res.dup.map(esc).join(', ') : '') + '</div>' + (r.bad.length ? '<div class="note-bad">อ่านบรรทัดเหล่านี้ไม่ได้ (ไม่พบเลขประจำตัว) ลองเพิ่มทีละคน:<br>' + r.bad.map(esc).join('<br>') + '</div>' : ''); }
+    else if (act === 'addone') { var id = normDigits($('oneId').value), nm = str($('oneName').value), no = normDigits($('oneNo').value); if (/^\d{4,}$/.test(id) && nm) { addStudents(room, [{ no: no, id: id, name: nm }]); renderBody(); afterChange(); } }
+    else if (act === 'delstu') { room.students.splice(Number(t.getAttribute('data-s')), 1); renderBody(); afterChange(); }
+    else if (act === 'mk') { var si = Number(t.getAttribute('data-s')), iid = t.getAttribute('data-i'), s = room.students[si]; if (s.miss[iid]) delete s.miss[iid]; else s.miss[iid] = 1; var td = t.closest('td'); td.classList.toggle('miss', !!s.miss[iid]); t.setAttribute('aria-pressed', String(!!s.miss[iid])); afterChange(); }
+    else if (act === 'fl') { var fsi = Number(t.getAttribute('data-s')), fid = t.getAttribute('data-i'), fst = room.students[fsi]; fst.flaw = fst.flaw || {}; if (Object.prototype.hasOwnProperty.call(fst.flaw, fid)) delete fst.flaw[fid]; else fst.flaw[fid] = ''; var ftd = t.closest('td'); ftd.outerHTML = cellHTML(fst, findItem(fid), fsi); afterChange(); var fin = panel.querySelector('input.fnote[data-i="' + fid + '"][data-s="' + fsi + '"]'); if (fin) fin.focus(); }
+    else if (act === 'colflag') { var cid = t.getAttribute('data-i'), blanks = room.students.filter(function(s){ return numVal(s.scores[cid]) === null; }); var allOn = blanks.length && blanks.every(function(s){ return s.miss[cid]; }); blanks.forEach(function(s){ if (allOn) delete s.miss[cid]; else s.miss[cid] = 1; }); renderBody(); afterChange(); }
+  });
+  function panelTabsRefresh(){}
+
+  panel.addEventListener('input', function(e){
+    var el = e.target, f = el.getAttribute('data-f'), room = state.rooms[curRoom];
+    if (f === 'utitle') { state.config.units[Number(el.getAttribute('data-u'))].title = el.value; afterChange(); return; }
+    if (f === 'ilabel') { state.config.units[Number(el.getAttribute('data-u'))].items[Number(el.getAttribute('data-ii'))].label = el.value; afterChange(); return; }
+    if (f === 'ukind') { state.config.units[Number(el.getAttribute('data-u'))].kind = el.value; afterChange(); return; }
+    if (f === 'ihide') { state.config.units[Number(el.getAttribute('data-u'))].items[Number(el.getAttribute('data-ii'))].hide = !!el.checked; afterChange(); return; }
+    if (f === 'imax') { var v = Number(normDigits(el.value)); state.config.units[Number(el.getAttribute('data-u'))].items[Number(el.getAttribute('data-ii'))].max = (isFinite(v) && v > 0) ? v : 0; afterChange(); return; }
+    if (el.id === 'mTeacher') { state.meta.teacher = el.value; afterChange(); return; }
+    if (el.id === 'mSubject') { state.meta.subject = el.value; afterChange(); return; }
+    if (el.classList.contains('fnote')) {
+      var fs = room.students[Number(el.getAttribute('data-s'))]; fs.flaw = fs.flaw || {}; fs.flaw[el.getAttribute('data-i')] = el.value; markDirty(); return;
+    }
+    if (el.classList.contains('sc')) {
+      var si = Number(el.getAttribute('data-s')), iid = el.getAttribute('data-i'), raw = normDigits(el.value).replace(',', '.'), s = room.students[si], it = findItem(iid);
+      el.classList.remove('bad', 'over');
+      if (raw === '') { s.scores[iid] = null; }
+      else { var n = Number(raw); if (!isFinite(n) || n < 0) { el.classList.add('bad'); return; } s.scores[iid] = n; if (it && it.max && n > it.max) el.classList.add('over'); }
+      refreshRow(si); markDirty(); paintRooms();
+    }
+  });
+  panel.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('sc')) {
+      e.preventDefault();
+      var all = Array.prototype.slice.call(panel.querySelectorAll('input.sc')), i = all.indexOf(e.target);
+      var iid = e.target.getAttribute('data-i'), si = Number(e.target.getAttribute('data-s'));
+      var next = panel.querySelector('input.sc[data-i="' + iid + '"][data-s="' + (si + 1) + '"]') || all[i + 1];
+      if (next) { next.focus(); next.select(); }
+    }
+  });
+
+  function init(){
+    paintMeta(); paintRooms();
+    try {
+      var userP = (window.claude && window.claude.use) ? window.claude.use('user') : (location.hash === '#teacher' ? Promise.resolve({ canEdit: function(){ return true; } }) : null);
+      if (userP) {
+        userP.then(function(u){ return u ? u.canEdit() : false; }).then(function(can){
+          if (!can) return;
+          canEditFlag = true; panel.hidden = false; document.body.className = 'editing';
+          if (!state.config.units.length) state.config.units.push({ title: 'หน่วยที่ 1', items: [] }); if (!allItems().length) tab = 'struct';
+          var draft = null; try { draft = localStorage.getItem(DRAFT_KEY); } catch (e) {}
+          renderTeacher();
+          if (draft && draft !== published) {
+            var box = document.createElement('div'); box.className = 'hint';
+            box.innerHTML = 'พบฉบับร่างที่ยังไม่ได้เผยแพร่ในเบราว์เซอร์นี้ <button type="button" class="mini" id="restoreBtn">กู้คืนฉบับร่าง</button> <button type="button" class="mini" id="dropBtn">ทิ้งฉบับร่าง</button>';
+            panel.insertBefore(box, panel.children[1]);
+            $('restoreBtn').addEventListener('click', function(){ try { state = normalize(JSON.parse(draft)); } catch (e) {} box.remove(); curRoom = 0; renderTeacher(); afterChange(); });
+            $('dropBtn').addEventListener('click', function(){ try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} box.remove(); });
+          }
+        }).catch(function(){});
+      }
+    } catch (e) {}
+  }
+  init();
+}
+app({"meta":{"teacher":"ครูนิว ธีรธร รังสีปัญญา ","subject":"ระดับชั้นม.6 วิชา ท33102 ภาษาไทย 6","updatedAt":"2026-12-07T11:42:50.424Z"},"config":{"units":[{"title":"หน่วยที่ 1","items":[{"id":"i8","label":"เล่มใบงาน สาระการอ่าน (หน้า 1-18)","max":5},{"id":"i9","label":"สอบเก็บคะแนน สาระการอ่าน","max":5},{"id":"i20","label":"งานกลุ่มเรื่อง โวหารการเขียน","max":2},{"id":"i21","label":"งานเดี่ยวเรื่อง โวหารการเขียน","max":3}],"kind":"collect","color":"#1554E8"}],"next":22},"rooms":[{"label":"ม.6-6","students":[{"no":"1","id":"47890","name":"นาย กัณตพัฒน์ ม้าเมือง","scores":{"i2":5,"i3":5,"i8":5,"i9":null,"i10":5,"i11":5},"miss":{}},{"no":"2","id":"45782","name":"นาย กิตติภณ คงศิลา","scores":{"i8":5,"i9":null,"i10":5,"i11":5,"i12":5,"i13":5,"i14":5,"i15":5},"miss":{}},{"no":"3","id":"48623","name":"นาย กิตติภูมิ ศิลปชีวสันติ","scores":{"i8":5,"i9":null,"i10":5,"i11":5,"i12":5,"i13":5},"miss":{}},{"no":"4","id":"45285","name":"นาย ชัยภัทร อภิรมยานนท์","scores":{"i13":5,"i14":5,"i15":5,"i8":5},"miss":{}},{"no":"5","id":"48685","name":"นาย ณภัทร โสดาจันทร์","scores":{"i8":null,"i9":null,"i10":5,"i11":5,"i12":5,"i13":5,"i14":55,"i15":5},"miss":{"i8":1}},{"no":"6","id":"45206","name":"นาย ธนดล แซงบุญเรือง","scores":{"i8":null,"i9":null,"i10":5,"i11":5,"i12":5,"i13":5,"i14":5,"i15":5},"miss":{"i8":1}},{"no":"7","id":"48604","name":"นาย ธรรมรักษ์ รักพงค์","scores":{"i8":5,"i9":null,"i10":5,"i11":5,"i12":5,"i13":5,"i14":5},"miss":{}},{"no":"8","id":"45210","name":"นาย พัชรพงศ์ แสงมีคุณ","scores":{},"miss":{"i8":1}},{"no":"9","id":"45211","name":"นาย ภัทรดนัย พลตรี","scores":{"i8":5},"miss":{}},{"no":"10","id":"45248","name":"นาย ภัทรพล จงไกรจักร์","scores":{"i8":4},"miss":{}},{"no":"11","id":"45384","name":"นาย มาร์วิน แซ่ตัน","scores":{"i8":5},"miss":{}},{"no":"12","id":"48630","name":"นาย วีรภัทร อุทธา","scores":{"i8":5},"miss":{}},{"no":"13","id":"45144","name":"นาย สายน้ำ วัจนสุนทร","scores":{"i8":5},"miss":{}},{"no":"14","id":"48643","name":"นางสาว กัญติยา โนนตูม","scores":{"i8":5},"miss":{}},{"no":"15","id":"45525","name":"นางสาว กันตพร กาสอนรุ่งเจริญ","scores":{"i8":5},"miss":{}},{"no":"16","id":"45391","name":"นางสาว ขวัญรัตน์ สำนวน","scores":{"i8":5},"miss":{}},{"no":"17","id":"45183","name":"นางสาว ชญานิศ ศรีบุรินทร์","scores":{"i8":5},"miss":{}},{"no":"18","id":"45734","name":"นางสาว ชนากานต์ สอนหาจักร์","scores":{"i8":5},"miss":{}},{"no":"19","id":"45439","name":"นางสาว ณัฐจิราภา สายธนู","scores":{"i8":5},"miss":{}},{"no":"20","id":"45398","name":"นางสาว ธัญรัตน์ ธนขอนแก่น","scores":{"i8":5},"miss":{}},{"no":"21","id":"45768","name":"นางสาว ธิตินันท์ มาลาคุ้ม","scores":{"i8":5},"miss":{}},{"no":"22","id":"45269","name":"นางสาว นันทรัตน์ โรจนวิชัย","scores":{"i8":5},"miss":{}},{"no":"23","id":"45353","name":"นางสาว บุษบา กวนสันเทียะ","scores":{"i8":5},"miss":{}},{"no":"24","id":"45664","name":"นางสาว ปภาวรินท์ กองจันทร์ดี","scores":{"i8":5},"miss":{}},{"no":"25","id":"45228","name":"นางสาว ปวีณ์นุช ไชยสอน","scores":{"i8":5},"miss":{}},{"no":"26","id":"45271","name":"นางสาว พริมรตา พิมพ์สุวรรณ","scores":{"i8":5},"miss":{}},{"no":"27","id":"48609","name":"นางสาว พัชราภา นามอินทร์","scores":{"i8":5},"miss":{}},{"no":"28","id":"48618","name":"นางสาว พิชชาภา ต่อวาส","scores":{"i8":5},"miss":{}},{"no":"29","id":"45188","name":"นางสาว พิชญาภา ดาทุมมา","scores":{"i8":5},"miss":{}},{"no":"30","id":"45668","name":"นางสาว ภคนัช ภูครองจิตร์","scores":{"i8":5},"miss":{}},{"no":"31","id":"45711","name":"นางสาว มุกภรัตณ์ สอนพร","scores":{"i8":5},"miss":{}},{"no":"32","id":"45359","name":"นางสาว รวิสรา สุขช่วย","scores":{"i8":5},"miss":{}},{"no":"33","id":"45276","name":"นางสาว วิชญพร ชัยชนะ","scores":{"i8":5},"miss":{}},{"no":"34","id":"45317","name":"นางสาว ศศิประภา โพธิ์มา","scores":{},"miss":{"i8":1}},{"no":"35","id":"48601","name":"นางสาว ศศิวิมล หล่องบุศรี","scores":{"i8":5},"miss":{}},{"no":"36","id":"45191","name":"นางสาว ศิรภัสสร ใจชื่น","scores":{"i8":5},"miss":{}},{"no":"37","id":"45233","name":"นางสาว ศุภาพิชญ์ ไชวิเศษ","scores":{"i8":5},"miss":{}},{"no":"38","id":"48602","name":"นางสาว สุกฤตา สีพันนาม","scores":{"i8":5},"miss":{}},{"no":"39","id":"45279","name":"นางสาว หฤทัย พันธานี","scores":{"i8":5},"miss":{}},{"no":"40","id":"45674","name":"นางสาว อรชิสา ศักดิ์ศาสตร์","scores":{"i8":5},"miss":{}}]},{"label":"ม.6-8","students":[{"no":"1","id":"45543","name":"นาย กันตพัฒน์ บัวนาค","scores":{"i8":5},"miss":{}},{"no":"2","id":"45413","name":"นาย กิตติพัฒน์ ด่านซ้าย","scores":{"i8":5},"miss":{}},{"no":"3","id":"45545","name":"นาย จุติราม ไชยมาตย์","scores":{"i8":5},"miss":{}},{"no":"4","id":"45328","name":"นาย ชวิน ชื่นนิรันดร์","scores":{"i8":5},"miss":{}},{"no":"5","id":"46116","name":"นาย ณฐพล หลังทอง","scores":{"i8":5},"miss":{}},{"no":"6","id":"45682","name":"นาย ณฐภัค บุญจวง","scores":{"i8":5},"miss":{}},{"no":"7","id":"45594","name":"นาย ณรงค์ฤทธิ์ แดงสุวรรณ","scores":{"i8":3},"miss":{}},{"no":"8","id":"45288","name":"นาย เตชินท์ หีบสันเทียะ","scores":{"i8":1},"miss":{}},{"no":"9","id":"48634","name":"นาย แทนคุณ แสงทอง","scores":{"i8":5},"miss":{}},{"no":"10","id":"45205","name":"นาย ธนกร มหามณี","scores":{"i8":4},"miss":{}},{"no":"11","id":"45599","name":"นาย ธนากร มูลคำกาเจริญ","scores":{"i8":3},"miss":{}},{"no":"12","id":"45552","name":"นาย นพรัตน์ ดอนกันหา","scores":{"i8":5},"miss":{}},{"no":"13","id":"48593","name":"นาย ปฐพี ศรีโนทัย","scores":{},"miss":{"i8":1}},{"no":"14","id":"45799","name":"นาย พันทกานต์ กันทา","scores":{"i8":3},"miss":{}},{"no":"15","id":"45380","name":"นาย ภคิน จันทะสอน","scores":{},"miss":{"i8":1}},{"no":"16","id":"48613","name":"นาย ภริภัทร สายโรจน์","scores":{"i8":5},"miss":{}},{"no":"17","id":"48624","name":"นาย ภัทรพล จันทร์เทศ","scores":{"i8":5},"miss":{}},{"no":"18","id":"45336","name":"นาย ภาคิน วิชิตวรกุล","scores":{"i8":5},"miss":{}},{"no":"19","id":"45426","name":"นาย ภูธิป คำภา","scores":{"i8":5},"miss":{}},{"no":"20","id":"45801","name":"นาย ภูมิรพี กระพี้แดง","scores":{"i8":2},"miss":{}},{"no":"21","id":"45603","name":"นาย เมธัส บัวดี","scores":{"i8":4},"miss":{}},{"no":"22","id":"49754","name":"นาย สรรพวัต วิลาวัน","scores":{},"miss":{"i8":1}},{"no":"23","id":"45432","name":"นาย สุพลวรรธน์ อินทรโก","scores":{"i8":5},"miss":{}},{"no":"24","id":"45695","name":"นาย ภูดิศ ชินอ้วน","scores":{},"miss":{"i8":1}},{"no":"25","id":"45253","name":"นางสาว กมลพร ศิลป์ท้าว","scores":{"i8":5},"miss":{}},{"no":"26","id":"45569","name":"นางสาว จิรติกาล สีหาพล","scores":{"i8":5},"miss":{}},{"no":"27","id":"45526","name":"นางสาว ฉัตรณิชา เสนากิจ","scores":{"i8":4},"miss":{}},{"no":"28","id":"47902","name":"นางสาว ชนัญชิดา แก้ววิศิษฏ์","scores":{"i8":5},"miss":{}},{"no":"29","id":"45660","name":"นางสาว นริศราพรรณ นามสุวัน","scores":{"i8":5},"miss":{}},{"no":"30","id":"45352","name":"นางสาว นับพระพร พรนิรันดร์ภักดี","scores":{},"miss":{"i8":1}},{"no":"31","id":"45707","name":"นางสาว ปริมปภา แสนอาจ","scores":{},"miss":{"i8":1}},{"no":"32","id":"45357","name":"นางสาว พาทินธิดา ชัยสิทธิ์","scores":{"i8":2},"miss":{}},{"no":"33","id":"48631","name":"นางสาว พิชชาภรณ์ เลิศใหม่","scores":{"i8":5},"miss":{}},{"no":"34","id":"45535","name":"นางสาว พิมพ์ลดา วงค์ศรีธาตุ","scores":{"i8":5},"miss":{}},{"no":"35","id":"48738","name":"นางสาว เพชรรัตน์ ไชยดี","scores":{"i8":5},"miss":{}},{"no":"36","id":"45406","name":"นางสาว ภัทรลดา อาสนาทิพย์","scores":{"i8":5},"miss":{}},{"no":"37","id":"45489","name":"นางสาว ภัสราภรณ์ สุภักดี","scores":{"i8":3},"miss":{}},{"no":"38","id":"48637","name":"นางสาว มธุรส โคตสวัสดิ์","scores":{"i8":5},"miss":{}},{"no":"39","id":"45624","name":"นางสาว รวิสรา จรัสแสง","scores":{"i8":3},"miss":{}},{"no":"40","id":"45159","name":"นางสาว วรินทร ศรีภักดี","scores":{"i8":4},"miss":{}},{"no":"41","id":"46138","name":"นางสาว วิลาสินี พิมพ์ดี","scores":{"i8":5},"miss":{}},{"no":"42","id":"48603","name":"นางสาว สุภาพร พิทักษสงค์","scores":{},"miss":{"i8":1}}]},{"label":"ม.6-10","students":[{"no":"1","id":"45632","name":"นาย กฤษณโชติ นครชัย","scores":{"i8":5},"miss":{}},{"no":"2","id":"45326","name":"นาย กิตติพัศ วงษ์ศิริ","scores":{},"miss":{"i8":1}},{"no":"3","id":"45633","name":"นาย คุณานนต์ สอนอับ","scores":{"i8":5},"miss":{}},{"no":"4","id":"50859","name":"นาย ชัชพงศ์ แดงน้อย","scores":{"i8":5},"miss":{}},{"no":"5","id":"45374","name":"นาย ณัฐดนัย ไชยทา","scores":{"i8":5},"miss":{}},{"no":"6","id":"45334","name":"นาย ธนกฤต หาญพละ","scores":{"i8":5},"miss":{}},{"no":"7","id":"45465","name":"นาย ธนเดช หาญโยธา","scores":{"i8":5},"miss":{}},{"no":"8","id":"45375","name":"นาย ธนศาสตร์ พวงผกา","scores":{},"miss":{"i8":1}},{"no":"9","id":"48635","name":"นาย นราวิชญ์ ไชยหันขวา","scores":{"i8":5},"miss":{}},{"no":"10","id":"45515","name":"นาย เนติ เศรษฐ์พงศ์พันธ์","scores":{"i8":5},"miss":{}},{"no":"11","id":"45332","name":"นาย บุณยกร สนธิสัมพันธ์","scores":{},"miss":{"i8":1}},{"no":"12","id":"45379","name":"นาย ปฐมเทศน์ อุ่นวัง","scores":{"i8":5},"miss":{}},{"no":"13","id":"44852","name":"นาย ปรัชญ์ จีนทองหลาง","scores":{},"miss":{"i8":1}},{"no":"14","id":"45557","name":"นาย พงศกร ขำตา","scores":{},"miss":{"i8":1}},{"no":"15","id":"45291","name":"นาย พชร ศรีภักดี","scores":{},"miss":{"i8":1}},{"no":"16","id":"45470","name":"นาย พันธกานต์ ธิวะโต","scores":{},"miss":{"i8":1}},{"no":"17","id":"45518","name":"นาย ภาคภูมิ จูมเกษ","scores":{"i8":2},"miss":{}},{"no":"18","id":"49767","name":"นาย ภาณุเมศ ระตะนะ","scores":{},"miss":{"i8":1}},{"no":"19","id":"48594","name":"นาย รพีภคเดช คำธะนี","scores":{},"miss":{"i8":1}},{"no":"20","id":"45338","name":"นาย รุจิพัชร์ โชติธนบุณยรัตน์","scores":{"i8":5},"miss":{}},{"no":"21","id":"45472","name":"นาย วิวัฒน์ แสงแก้ว","scores":{},"miss":{"i8":1}},{"no":"22","id":"45473","name":"นาย วุฒินันท์ อิสสระวงษ์","scores":{"i8":5},"miss":{}},{"no":"23","id":"45474","name":"นาย ศรุต ธีรศักดิ์วรากุล","scores":{},"miss":{"i8":1}},{"no":"24","id":"45729","name":"นาย อิศรานุวัฒน์ เวียงนนท์","scores":{},"miss":{"i8":1}},{"no":"25","id":"45386","name":"นางสาว กชพรรณส์ บุญยธนศักดิ์","scores":{"i8":5},"miss":{}},{"no":"26","id":"45653","name":"นางสาว กวินตรา เดชบุรัมย์","scores":{},"miss":{"i8":1}},{"no":"27","id":"45298","name":"นางสาว กัญจน์พิชชา ศรีโนนม่วง","scores":{"i8":3},"miss":{}},{"no":"28","id":"45301","name":"นางสาว กัลยาพร เหง้ามูล","scores":{},"miss":{"i8":1}},{"no":"29","id":"45701","name":"นางสาว จิตรลดา เจริญศิริ","scores":{},"miss":{"i8":1}},{"no":"30","id":"48636","name":"นางสาว ฐิตาภา พระบรรเทา","scores":{"i8":5},"miss":{}},{"no":"31","id":"45704","name":"นางสาว แทนบุญ สมพันธ์","scores":{"i8":5},"miss":{}},{"no":"32","id":"45350","name":"นางสาว ธันยพร สีหอมกลิ่น","scores":{},"miss":{"i8":1}},{"no":"33","id":"48627","name":"นางสาว นันทิชา วันที","scores":{"i8":5},"miss":{}},{"no":"34","id":"45740","name":"นางสาว พลอยณิตา เรืองชัยโอฬารกุล","scores":{},"miss":{"i8":1}},{"no":"35","id":"45538","name":"นางสาว ภัทรธิดา ศรีภูไฟ","scores":{},"miss":{"i8":1}},{"no":"36","id":"48619","name":"นางสาว ภัทราวดี ไชยศรี","scores":{},"miss":{"i8":1}},{"no":"37","id":"45448","name":"นางสาว วรัทยา ละออ","scores":{"i8":5},"miss":{}},{"no":"38","id":"45583","name":"นางสาว วิณัฐดา แสงตา","scores":{"i8":5},"miss":{}},{"no":"39","id":"45454","name":"นางสาว อริสรา หวานเพลิน","scores":{"i8":5},"miss":{}},{"no":"40","id":"45411","name":"นางสาว อินทุอร เนาวพันธ์","scores":{},"miss":{"i8":1}}]},{"label":"ม.6-13","students":[{"no":"1","id":"45499","name":"นาย กรวินท์ ทาโบราณ","scores":{"i8":4},"miss":{}},{"no":"2","id":"44833","name":"นาย กีรติ ดีโยธา","scores":{},"miss":{"i8":1}},{"no":"3","id":"45507","name":"นาย ณัฐพงษ์ ทัพซ้าย","scores":{"i8":4},"miss":{}},{"no":"4","id":"45790","name":"นาย ณัฐพล โชติชัย","scores":{},"miss":{"i8":1}},{"no":"5","id":"45725","name":"นาย ทีฆโชติ เชษฐา","scores":{"i8":5},"miss":{}},{"no":"6","id":"45244","name":"นาย ธนกฤต ไมตรีแพน","scores":{"i8":5},"miss":{}},{"no":"7","id":"45550","name":"นาย ธนวัต สีตะสุต","scores":{},"miss":{"i8":1}},{"no":"8","id":"45687","name":"นาย ธัชชัย สานทอง","scores":{"i8":5},"miss":{}},{"no":"9","id":"45421","name":"นาย ธีรโชติ หาญชนะ","scores":{"i8":5},"miss":{}},{"no":"10","id":"45246","name":"นาย นิลพัทธ์ ฆารพุธ","scores":{"i8":5},"miss":{}},{"no":"11","id":"45423","name":"นาย ปัณณวัฒน์ ไทยวังชัย","scores":{},"miss":{"i8":1}},{"no":"12","id":"45688","name":"นาย ปิยวัช วิชาโคตร","scores":{"i8":4},"miss":{}},{"no":"13","id":"45726","name":"นาย ปิยังกูร โผยเขียว","scores":{"i8":5},"miss":{}},{"no":"14","id":"45289","name":"นาย ปีติกร นันตะเคน","scores":{"i8":3},"miss":{}},{"no":"15","id":"45290","name":"นาย พงษ์ปภัสร์ สิมลี","scores":{},"miss":{"i8":1}},{"no":"16","id":"45689","name":"นาย พชร กลางประพันธ์","scores":{"i8":4},"miss":{}},{"no":"17","id":"45558","name":"นาย พชร แผ้วพลสง","scores":{"i8":5},"miss":{}},{"no":"18","id":"45427","name":"นาย ภูวนัย ปานวิเศษ","scores":{},"miss":{"i8":1}},{"no":"19","id":"47057","name":"นาย ราม่อน ริชาร์ด เกรนแนน","scores":{},"miss":{"i8":1}},{"no":"20","id":"45385","name":"นาย วชิรวิทย์ อ่างยาน","scores":{},"miss":{"i8":1}},{"no":"21","id":"48632","name":"นาย วรัชพล มาตย์ภูธร","scores":{"i8":4},"miss":{}},{"no":"22","id":"46013","name":"นาย สุรบดี ทองสุก","scores":{"i8":4},"miss":{}},{"no":"23","id":"45694","name":"นาย อภิเชษฐ์ สืบวัน","scores":{},"miss":{"i8":1}},{"no":"24","id":"45696","name":"นาย อุ้มบุญ ชื่นตา","scores":{},"miss":{"i8":1}},{"no":"25","id":"48625","name":"นางสาว กฤติยานินท์ โรจนชาลี","scores":{"i8":5},"miss":{}},{"no":"26","id":"45697","name":"นางสาว กัญญาณัฐ ไชยสีทา","scores":{"i8":5},"miss":{}},{"no":"27","id":"45481","name":"นางสาว กัลยาลักษณ์ ปลายกลาง","scores":{"i8":4},"miss":{}},{"no":"28","id":"49780","name":"นางสาว กาญโกมล ชัยมงคล","scores":{"i8":5},"miss":{}},{"no":"29","id":"45699","name":"นางสาว เกษศณี ถาโงกโป้","scores":{"i8":5},"miss":{}},{"no":"30","id":"45393","name":"นางสาว ฉัตรมณี วาชัยยุง","scores":{},"miss":{"i8":1}},{"no":"31","id":"45485","name":"นางสาว ชัญญานุต รุ่งดี","scores":{},"miss":{"i8":1}},{"no":"32","id":"45575","name":"นางสาว ญาณิศา นามสีลี","scores":{"i8":5},"miss":{}},{"no":"33","id":"48598","name":"นางสาว ณิชากร รัตนพันธ์","scores":{"i8":5},"miss":{}},{"no":"34","id":"45665","name":"นางสาว ปภาวรินทร์ อ้วนล้ำ","scores":{"i8":5},"miss":{}},{"no":"35","id":"45666","name":"นางสาว ปวีณ์สุชา เทศแก้ว","scores":{"i8":5},"miss":{}},{"no":"36","id":"45312","name":"นางสาว พิชญภัทร โพธิผล","scores":{},"miss":{"i8":1}},{"no":"37","id":"45669","name":"นางสาว มัลลิกา เถาเบา","scores":{"i8":5},"miss":{}},{"no":"38","id":"48620","name":"นางสาว มุฑิตา ภูมิชัย","scores":{"i8":5},"miss":{}},{"no":"39","id":"45275","name":"นางสาว วสุพร อ้อกอง","scores":{"i8":5},"miss":{}},{"no":"40","id":"45670","name":"นางสาว ศุพรรษา ชำนาญฤทธิ์","scores":{"i8":5},"miss":{}},{"no":"41","id":"48622","name":"นางสาว อนัญญา หนองสูง","scores":{"i8":4},"miss":{}}]},{"label":"ม.6-15","students":[{"no":"1","id":"44503","name":"นาย กรวิชญ์ รบศึก","scores":{"i8":4},"miss":{}},{"no":"2","id":"45282","name":"นาย กิตติบดี บุราณชา","scores":{},"miss":{}},{"no":"3","id":"45286","name":"นาย ณัฐพล หอมดี","scores":{"i8":5},"miss":{}},{"no":"4","id":"45751","name":"นาย ดิสธร โพธิ์มั่น","scores":{"i8":4},"miss":{}},{"no":"5","id":"45754","name":"นาย ธีรวัจน์ จิรวัตรชูเลิศ","scores":{"i8":5},"miss":{}},{"no":"6","id":"45514","name":"นาย นราธิป ศรีบุญเรือง","scores":{},"miss":{}},{"no":"7","id":"45756","name":"นาย ปัณณวิชญ์ วีระพลศิลป์","scores":{"i8":5},"miss":{}},{"no":"8","id":"45758","name":"นาย รภัสสิทธิ์ ธนบดีชัยพงศ์","scores":{},"miss":{}},{"no":"9","id":"48780","name":"นางสาว กนกวรรณ ชุมแวงวาปี","scores":{},"miss":{}},{"no":"10","id":"48661","name":"นางสาว กวินธิดา ฤทธิยา","scores":{"i8":3},"miss":{}},{"no":"11","id":"45259","name":"นางสาว จิรภิญญา จันลา","scores":{},"miss":{}},{"no":"12","id":"48662","name":"นางสาว ชนกานต์ แก้วรากมุข","scores":{},"miss":{}},{"no":"13","id":"45759","name":"นางสาว ชนิดา พงษ์วิเศษ","scores":{},"miss":{}},{"no":"14","id":"45760","name":"นางสาว ชนิตา อุปถัมภ์","scores":{"i8":3},"miss":{}},{"no":"15","id":"45762","name":"นางสาว ณัฏฐยา มะเรืองศูนย์","scores":{},"miss":{}},{"no":"16","id":"45763","name":"นางสาว ณัฐธิดา กางเกตุ","scores":{},"miss":{}},{"no":"17","id":"45614","name":"นางสาว ณิชนันทน์ เหง้ามูล","scores":{},"miss":{}},{"no":"18","id":"47041","name":"นางสาว แทมมารินทร์ นามตะคุ","scores":{},"miss":{}},{"no":"19","id":"45764","name":"นางสาว ธนพร พุฒซ้าย","scores":{"i8":4},"miss":{}},{"no":"20","id":"49764","name":"นางสาว ธัญชนก บุญเพ็ญ","scores":{"i8":3},"miss":{}},{"no":"21","id":"45349","name":"นางสาว ธัญพิชชา ท่าคำ","scores":{},"miss":{}},{"no":"22","id":"45770","name":"นางสาว บุญธิชา นรสิทธิพงษ์","scores":{"i8":5},"miss":{}},{"no":"23","id":"45772","name":"นางสาว ปุณณภา เสาะสมบูรณ์","scores":{"i8":5},"miss":{}},{"no":"24","id":"48663","name":"นางสาว พอใจ พลอินทร์","scores":{"i8":4},"miss":{}},{"no":"25","id":"45774","name":"นางสาว พัณณิตา โพธิวาระ","scores":{"i8":3},"miss":{}},{"no":"26","id":"45187","name":"นางสาว พิชญ์สิณี แก้วกุลชัย","scores":{},"miss":{}},{"no":"27","id":"45709","name":"นางสาว พิชยภา พันธุมะบำรุง","scores":{},"miss":{}},{"no":"28","id":"45536","name":"นางสาว พิมพ์อร นิลเขต","scores":{},"miss":{}},{"no":"29","id":"45405","name":"นางสาว ภัทรปภา นาเวียง","scores":{},"miss":{}},{"no":"30","id":"45777","name":"นางสาว ภูริชญา วจีสุจริต","scores":{},"miss":{}},{"no":"31","id":"45710","name":"นางสาว มัณฑนากร พรหมจารีย์","scores":{},"miss":{}},{"no":"32","id":"45779","name":"นางสาว รินลดา ล่ามแขก","scores":{"i8":3},"miss":{}},{"no":"33","id":"45582","name":"นางสาว วริศรา สวัสดิ์","scores":{},"miss":{}},{"no":"34","id":"46139","name":"นางสาว ศวิตา สวัสดินิมิต","scores":{"i8":5},"miss":{}},{"no":"35","id":"45673","name":"นางสาว สุรางค์รัตน์ พลทองสถิตย์","scores":{"i8":5},"miss":{}},{"no":"36","id":"48664","name":"นางสาว อัฐภิญญา รุ่งเพ็ชรวงศ์","scores":{},"miss":{}},{"no":"37","id":"48665","name":"นางสาว อินทรดา ศรีสุทธอ","scores":{},"miss":{}},{"no":"38","id":"45781","name":"นางสาว อิระวดี พันทอง","scores":{},"miss":{}},{"no":"39","id":"45323","name":"นางสาว เอมพิกา ราชตราชู","scores":{"i8":5},"miss":{}}]},{"label":"ม.6-16","students":[{"no":"1","id":"45720","name":"นาย กันณพงศ์ วัฒนศักดิ์ศิริ","scores":{},"miss":{}},{"no":"2","id":"45551","name":"นาย ธีร์จุฑา ก้อนแก้ว","scores":{},"miss":{}},{"no":"3","id":"48666","name":"นาย ปรมี ศิลาไพร","scores":{},"miss":{}},{"no":"4","id":"48667","name":"นาย ภาวัช โอฬารวัตร","scores":{},"miss":{}},{"no":"5","id":"45560","name":"นาย เมธา บางสำรวจ","scores":{},"miss":{}},{"no":"6","id":"45296","name":"นาย อนุภัทร์ ไชยภัฎ","scores":{},"miss":{}},{"no":"7","id":"46124","name":"นางสาว กนกพร ตราชู","scores":{},"miss":{}},{"no":"8","id":"45435","name":"นางสาว กฤษณา หินวิเศษ","scores":{},"miss":{}},{"no":"9","id":"45257","name":"นางสาว เกวลิน ดอนน้อยเยาว์","scores":{},"miss":{}},{"no":"10","id":"45571","name":"นางสาว ชนิภรณ์ มหาชานนท์","scores":{},"miss":{}},{"no":"11","id":"45262","name":"นางสาว ฌัญฌา หัศจำนงค์","scores":{},"miss":{}},{"no":"12","id":"45616","name":"นางสาว ณิชาพัฒน์ สุวัฒน์ศรีสกุล","scores":{},"miss":{}},{"no":"13","id":"45396","name":"นางสาว ดวงเนตร คำภูเวียง","scores":{},"miss":{}},{"no":"14","id":"48668","name":"นางสาว ธัญวรรณ สุทธิวรรณ","scores":{},"miss":{}},{"no":"15","id":"48669","name":"นางสาว ธันชนก วานิชย์","scores":{},"miss":{}},{"no":"16","id":"48670","name":"นางสาว ธาวินันต์ กากแก้ว","scores":{},"miss":{}},{"no":"17","id":"45351","name":"นางสาว ธิดาวัลย์ สิงห์คำ","scores":{},"miss":{}},{"no":"18","id":"45529","name":"นางสาว นลิตา วงศรี","scores":{},"miss":{}},{"no":"19","id":"48671","name":"นางสาว ปุญญิศา ปราชญาวงศ์","scores":{},"miss":{}},{"no":"20","id":"48784","name":"นางสาว พจนาพร จะเรียมพันธ์","scores":{},"miss":{}},{"no":"21","id":"45534","name":"นางสาว พลอยแพรวา พลศรี","scores":{},"miss":{}},{"no":"22","id":"45775","name":"นางสาว พิมพ์ชนก บุญแสง","scores":{},"miss":{}},{"no":"23","id":"45776","name":"นางสาว พิมพ์นารา ราชโคตร","scores":{},"miss":{}},{"no":"24","id":"48673","name":"นางสาว พิมพ์พิชชา เห็มมูล","scores":{},"miss":{}},{"no":"25","id":"46125","name":"นางสาว ภัทรานิษฐ์ จันใจเด็ด","scores":{},"miss":{}},{"no":"26","id":"48680","name":"นางสาว ภูษณิศา ถาวรรัตน์","scores":{},"miss":{}},{"no":"27","id":"45361","name":"นางสาว วชิรญาณ์ ผลินยศ","scores":{},"miss":{}},{"no":"28","id":"48674","name":"นางสาว วรัชญา ผิวขาว","scores":{},"miss":{}},{"no":"29","id":"48676","name":"นางสาว ศิราวรรณ แสนสงค์","scores":{},"miss":{}},{"no":"30","id":"45410","name":"นางสาว ศุภกานต์ เพ็ชรศรี","scores":{},"miss":{}},{"no":"31","id":"48677","name":"นางสาว ศุภวดี เหล่าเทวากุล","scores":{},"miss":{}},{"no":"32","id":"48678","name":"นางสาว สิรารมย์ ซ้ายบุรี","scores":{},"miss":{}},{"no":"33","id":"45494","name":"นางสาว สิริจรรยาวดี ขันทะ","scores":{},"miss":{}},{"no":"34","id":"47062","name":"นางสาว สุกัญญา พิทอง","scores":{},"miss":{}},{"no":"35","id":"48679","name":"นางสาว สุชาวดี เบ้าจรรยา","scores":{},"miss":{}},{"no":"36","id":"45321","name":"นางสาว สุภาพัทธ์ ทัศนา","scores":{},"miss":{}},{"no":"37","id":"48681","name":"นางสาว โอเซอัน ใบข้าว ลอรองซ์ โรเซ็นส์","scores":{},"miss":{}}]},{"label":"ม.6-17","students":[{"no":"1","id":"48682","name":"นาย กฤษณะ พรแสน","scores":{"i8":5},"miss":{}},{"no":"2","id":"45589","name":"นาย ชลกร นิยมสินธุ์","scores":{"i8":4},"miss":{}},{"no":"3","id":"48684","name":"นาย ชารินทรณ์ ซัมมาร์ริพา","scores":{"i8":5},"miss":{}},{"no":"4","id":"45592","name":"นาย ฐิติกร มูลศรีละ","scores":{},"miss":{"i8":1}},{"no":"5","id":"43535","name":"นาย ณัฏดนัย ไชยสวัสดิ์","scores":{"i8":3},"miss":{}},{"no":"6","id":"48687","name":"นาย ณัฐพงษ์ อุปัชฌาย์ใต้","scores":{},"miss":{"i8":1}},{"no":"7","id":"48688","name":"นาย ตั้งปณิธาน อัครกิจโภคิน","scores":{},"miss":{"i8":1}},{"no":"8","id":"48689","name":"นาย ธนากร ถามาตรโยธี","scores":{"i8":5},"miss":{}},{"no":"9","id":"44516","name":"นาย ธนาวุฒิ สมศรีมี","scores":{"i8":5},"miss":{}},{"no":"10","id":"45245","name":"นาย ธีมธรรศ มาโชค","scores":{"i8":5},"miss":{}},{"no":"11","id":"48690","name":"นาย บุญไท ชมชาลี","scores":{"i8":5},"miss":{}},{"no":"12","id":"48691","name":"นาย ปฏิภาณ ประมังคะตา","scores":{},"miss":{"i8":1}},{"no":"13","id":"45247","name":"นาย พงศกร คำยา","scores":{"i8":3},"miss":{}},{"no":"14","id":"48692","name":"นาย พชรพล หมื่นพรม","scores":{"i8":3},"miss":{}},{"no":"15","id":"45429","name":"นาย รัชพล แหยมคง","scores":{"i8":5},"miss":{}},{"no":"16","id":"45522","name":"นางสาว กนกทิพย์ ไชโย","scores":{"i8":4},"miss":{}},{"no":"17","id":"48694","name":"นางสาว จิรภิญญา เจริญเวียง","scores":{"i8":5},"miss":{}},{"no":"18","id":"48695","name":"นางสาว จุฬาลักษณ์ โพธิชาติ","scores":{"i8":5},"miss":{}},{"no":"19","id":"48696","name":"นางสาว ณัฏฐธิดา ทัพซ้าย","scores":{"i8":4},"miss":{}},{"no":"20","id":"48697","name":"นางสาว ณัฐธิดา พลเดช","scores":{"i8":5},"miss":{}},{"no":"21","id":"48698","name":"นางสาว ณัฐนันท์ ผึ้งดอกไม้","scores":{},"miss":{"i8":1}},{"no":"22","id":"45184","name":"นางสาว ดวงฤดี กะพันพล","scores":{"i8":5},"miss":{}},{"no":"23","id":"45618","name":"นางสาว ธัญชนก ปัดทุมมี","scores":{"i8":5},"miss":{}},{"no":"24","id":"45267","name":"นางสาว นภเกตน์ อังครุฑ","scores":{"i8":5},"miss":{}},{"no":"25","id":"46137","name":"นางสาว นิชาภา เกษวงศ์","scores":{"i8":5},"miss":{}},{"no":"26","id":"48699","name":"นางสาว ปณารินทร์ ไชยรัตน์","scores":{"i8":5},"miss":{}},{"no":"27","id":"45227","name":"นางสาว ปนัดดา อดิศักดิ์","scores":{"i8":5},"miss":{}},{"no":"28","id":"48700","name":"นางสาว ปานธิดา ประนมรัมย์","scores":{"i8":2},"miss":{}},{"no":"29","id":"45488","name":"นางสาว ภัณฑิราภรณ์ นามมูลน้อย","scores":{"i8":5},"miss":{}},{"no":"30","id":"45232","name":"นางสาว รัชดาภรณ์ ปักเสติ","scores":{"i8":5},"miss":{}},{"no":"31","id":"45362","name":"นางสาว วีรญา เย็นตุรัส","scores":{"i8":5},"miss":{}},{"no":"32","id":"45319","name":"นางสาว สิรินดา นาคศิลป์","scores":{},"miss":{"i8":1}},{"no":"33","id":"45367","name":"นางสาว สุภัสสรา นิภามณี","scores":{"i8":5},"miss":{}},{"no":"34","id":"45497","name":"นางสาว สุรัตน์มณี แสงป้อง","scores":{"i8":5},"miss":{}},{"no":"35","id":"45628","name":"นางสาว สุรัติกาญจน์ ชัยสีดา","scores":{"i8":5},"miss":{}},{"no":"36","id":"45195","name":"นางสาว อรรคยุพา หาหลง","scores":{"i8":4},"miss":{}},{"no":"37","id":"48702","name":"นางสาว อริศรา โคตรวิชา","scores":{"i8":5},"miss":{}},{"no":"38","id":"48703","name":"นางสาว อริศา สุปัญญาบุตร","scores":{"i8":5},"miss":{}}]},{"label":"ม.6-18","students":[{"no":"1","id":"48704","name":"นาย กรกต คณะวาปี","scores":{},"miss":{}},{"no":"2","id":"45325","name":"นาย กฤษกร หีบแก้ว","scores":{},"miss":{}},{"no":"3","id":"45412","name":"นาย กันต์นที หลงเก็ม","scores":{},"miss":{}},{"no":"4","id":"45677","name":"นาย คุณากร คำสิงห์","scores":{},"miss":{}},{"no":"5","id":"45414","name":"นาย จักรพัชร์ ดำรงศิริรุ่งโรจน์","scores":{},"miss":{}},{"no":"6","id":"45464","name":"นาย ธนกร ภูหัวตลาด","scores":{},"miss":{}},{"no":"7","id":"45376","name":"นาย ธำรงศักดิ์ บุณยาดิศัย","scores":{},"miss":{}},{"no":"8","id":"47036","name":"นาย ปภังกร นาควิเชียร","scores":{},"miss":{}},{"no":"9","id":"48788","name":"นางสาว กชพรรณ สีแหงโคตร","scores":{},"miss":{}},{"no":"10","id":"45610","name":"นางสาว เกวลี กองน้อย","scores":{},"miss":{}},{"no":"11","id":"45438","name":"นางสาว ชนัญชิดา รัตนถาวร","scores":{},"miss":{}},{"no":"12","id":"45735","name":"นางสาว ชนิสรา วรศรี","scores":{},"miss":{}},{"no":"13","id":"45304","name":"นางสาว ณัฏฐริชา สินธุรักษ์","scores":{},"miss":{}},{"no":"14","id":"48706","name":"นางสาว ณัฐญาดา คือเกาะ","scores":{},"miss":{}},{"no":"15","id":"45395","name":"นางสาว ณัฐฐธิดา พุทธเสน","scores":{},"miss":{}},{"no":"16","id":"45615","name":"นางสาว ณิชานันท์ พุ่มบางป่า","scores":{},"miss":{}},{"no":"17","id":"45617","name":"นางสาว ถิรัญญาธรณ์ หนึ่งชนะ","scores":{},"miss":{}},{"no":"18","id":"45308","name":"นางสาว ธนัชชา ขาดรัมย์","scores":{},"miss":{}},{"no":"19","id":"45487","name":"นางสาว ธัญยา ผลผดุง","scores":{},"miss":{}},{"no":"20","id":"48707","name":"นางสาว ธีรกานต์ ธงพุดซา","scores":{},"miss":{}},{"no":"21","id":"44491","name":"นางสาว ปรียาดา ถิรกุลสิริ","scores":{},"miss":{}},{"no":"22","id":"45533","name":"นางสาว พรลภัส ชัยปัญญา","scores":{},"miss":{}},{"no":"23","id":"46122","name":"นางสาว พรหมกมล เลิศอริยานันท์","scores":{},"miss":{}},{"no":"24","id":"45311","name":"นางสาว พราวฝัน แสนนามวงษ์","scores":{},"miss":{}},{"no":"25","id":"45356","name":"นางสาว พัชธิดา บุญศิริ","scores":{},"miss":{}},{"no":"26","id":"48708","name":"นางสาว พิชญ์สินี วรพันธ์","scores":{},"miss":{}},{"no":"27","id":"45444","name":"นางสาว พิรดา ชื่นบุญชู","scores":{},"miss":{}},{"no":"28","id":"45231","name":"นางสาว มนัสชนก มนัส","scores":{},"miss":{}},{"no":"29","id":"45360","name":"นางสาว ร้อยบุปผา มะณีมาตย์","scores":{},"miss":{}},{"no":"30","id":"45273","name":"นางสาว รุจิราพร โคหนองใฮ","scores":{},"miss":{}},{"no":"31","id":"48675","name":"นางสาว วฤนท์ลดา สิทธิพล","scores":{},"miss":{}},{"no":"32","id":"45409","name":"นางสาว ศิลัญธารา เยาวราช","scores":{},"miss":{}},{"no":"33","id":"46140","name":"นางสาว ศุภัชญา สำโรงลุน","scores":{},"miss":{}},{"no":"34","id":"45278","name":"นางสาว ศุภิสรา เย็นพัฒนา","scores":{},"miss":{}},{"no":"35","id":"45192","name":"นางสาว สมปรารถนา ถูปาอ่าง","scores":{},"miss":{}},{"no":"36","id":"45364","name":"นางสาว สวรส ปริยากรวงษ์","scores":{},"miss":{}},{"no":"37","id":"45453","name":"นางสาว อมลวรรณ หล้าซิ้ว","scores":{},"miss":{}}]}]});
+</script></body></html>
